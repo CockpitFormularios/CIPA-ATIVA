@@ -5,368 +5,202 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dashboard | CIPA Ativa</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-<!-- ✅ FAVICON -->
 <link rel="icon" type="image/png" sizes="32x32" href="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/icone-app.png">
 <link rel="icon" type="image/png" sizes="16x16" href="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/icone-app.png">
 <link rel="shortcut icon" href="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/icone-app.png">
 <link rel="apple-touch-icon" sizes="180x180" href="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/icone-app.png">
-
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
   :root {
-    --green-900: #0a1f13; --green-800: #0d2818; --green-700: #1e5f3f;
-    --green-600: #2e8b57; --green-500: #3fb878; --green-100: #e8f5ed;
-    --yellow: #ffc93c; --yellow-dark: #e8b324;
-    --bg: #f7f9fb; --bg-alt: #eef2f6; --card: #fff;
-    --text: #0b1220; --text-soft: #64748b; --text-muted: #94a3b8;
-    --border: #e5eaf0; --border-strong: #cbd5e1;
-    --danger: #e11d48; --danger-soft: #fee2e2;
-    --warning: #f59e0b; --warning-soft: #fef3c7;
-    --success: #10b981; --success-soft: #d1fae5;
-    --info: #3b82f6; --info-soft: #dbeafe;
-    --shadow-sm: 0 2px 6px rgba(15,23,42,0.05);
-    --shadow-md: 0 6px 18px rgba(15,23,42,0.08);
-    --shadow-lg: 0 16px 40px rgba(15,23,42,0.12);
-    --radius: 14px; --radius-lg: 20px;
+    --green-900:#0a1f13; --green-800:#0d2818; --green-700:#1e5f3f;
+    --green-600:#2e8b57; --green-500:#3fb878; --green-100:#e8f5ed;
+    --yellow:#ffc93c; --yellow-dark:#e8b324;
+    --bg:#f7f9fb; --bg-alt:#eef2f6; --card:#fff;
+    --text:#0b1220; --text-soft:#64748b; --text-muted:#94a3b8;
+    --border:#e5eaf0; --border-strong:#cbd5e1;
+    --danger:#e11d48; --danger-soft:#fee2e2;
+    --warning:#f59e0b; --warning-soft:#fef3c7;
+    --success:#10b981; --success-soft:#d1fae5;
+    --info:#3b82f6; --info-soft:#dbeafe;
+    --shadow-sm:0 2px 6px rgba(15,23,42,0.05);
+    --shadow-md:0 6px 18px rgba(15,23,42,0.08);
+    --radius:14px; --radius-lg:20px;
   }
-  body { background: var(--bg); color: var(--text); min-height: 100vh;
-    font-size: 14px; -webkit-font-smoothing: antialiased; display: flex;
-    overflow-x: hidden; }
+  body { background:var(--bg); color:var(--text); min-height:100vh; font-size:14px;
+    -webkit-font-smoothing:antialiased; display:flex; overflow-x:hidden; }
 
-  /* ============ LOADING SIMPLIFICADO ============ */
-  .loading-overlay { position: fixed; inset: 0;
-    background: linear-gradient(135deg, var(--green-900), var(--green-700));
-    display: flex; align-items: center; justify-content: center;
-    flex-direction: column; gap: 22px; z-index: 9999;
-    color: #fff; transition: opacity 0.4s; }
-  .loading-overlay.hidden { opacity: 0; pointer-events: none; }
+  .loading-overlay { position:fixed; inset:0;
+    background:linear-gradient(135deg,var(--green-900),var(--green-700));
+    display:flex; align-items:center; justify-content:center; flex-direction:column;
+    gap:22px; z-index:9999; color:#fff; transition:opacity .4s; }
+  .loading-overlay.hidden { opacity:0; pointer-events:none; }
+  .loading-logo { width:130px; height:130px; object-fit:contain;
+    animation:pulse-logo 1.5s ease-in-out infinite;
+    filter:drop-shadow(0 8px 30px rgba(255,201,60,0.5)); }
+  @keyframes pulse-logo { 0%,100%{transform:scale(1);opacity:1;} 50%{transform:scale(1.12);opacity:.85;} }
 
-  .loading-logo {
-    width: 130px;
-    height: 130px;
-    object-fit: contain;
-    animation: pulse-logo 1.5s ease-in-out infinite;
-    filter: drop-shadow(0 8px 30px rgba(255,201,60,0.5));
-  }
+  .sidebar { width:268px;
+    background:linear-gradient(180deg,var(--green-900) 0%,var(--green-800) 100%);
+    color:#fff; padding:24px 16px; position:fixed; height:100vh;
+    overflow-y:auto; z-index:100; display:flex; flex-direction:column; }
+  .brand { display:flex; align-items:center; justify-content:center;
+    padding:0 8px 22px; border-bottom:1px solid rgba(255,255,255,0.08);
+    margin-bottom:18px; }
+  .brand-logo { width:100%; max-width:200px; height:auto; object-fit:contain; }
+  .nav-label { font-size:10px; text-transform:uppercase; letter-spacing:1.3px;
+    color:rgba(255,255,255,0.35); padding:14px 12px 8px; font-weight:700; }
+  .sidebar nav a { display:flex; align-items:center; gap:12px; padding:11px 14px;
+    color:rgba(255,255,255,0.75); text-decoration:none; font-size:13.5px;
+    font-weight:500; border-radius:11px; margin-bottom:2px; transition:all .18s;
+    cursor:pointer; }
+  .sidebar nav a:hover { background:rgba(255,255,255,0.07); color:#fff; transform:translateX(2px); }
+  .sidebar nav a.active { background:linear-gradient(90deg,var(--green-600),var(--green-700));
+    color:#fff; box-shadow:0 6px 14px rgba(46,139,87,0.4); }
+  .sidebar nav a .icon { font-size:17px; width:20px; text-align:center; }
+  .sidebar-footer { margin-top:auto; padding-top:16px;
+    border-top:1px solid rgba(255,255,255,0.08); display:flex;
+    align-items:center; gap:10px; padding-left:8px; }
+  .avatar-sm { width:38px; height:38px; border-radius:50%;
+    background:linear-gradient(135deg,var(--green-500),var(--green-600));
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:13px; flex-shrink:0; overflow:hidden; }
+  .avatar-sm img { width:100%; height:100%; object-fit:cover; }
+  .sidebar-footer .info { flex:1; min-width:0; }
+  .sidebar-footer .info small { display:block; color:rgba(255,255,255,0.5); font-size:11px; }
+  .sidebar-footer .info strong { font-size:13px; font-weight:600; display:block;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .btn-logout { background:rgba(255,255,255,0.08); border:none; color:#fff;
+    width:34px; height:34px; border-radius:10px; cursor:pointer; font-size:14px;
+    transition:all .2s; flex-shrink:0; }
+  .btn-logout:hover { background:var(--danger); }
 
-  @keyframes pulse-logo {
-    0%, 100% {
-      transform: scale(1);
-      opacity: 1;
-      filter: drop-shadow(0 8px 30px rgba(255,201,60,0.5));
-    }
-    50% {
-      transform: scale(1.12);
-      opacity: 0.85;
-      filter: drop-shadow(0 8px 40px rgba(255,201,60,0.7));
-    }
-  }
+  .main { margin-left:268px; flex:1; padding:28px 36px 100px;
+    width:calc(100% - 268px); max-width:1600px; min-width:0; }
+  .topbar { display:flex; justify-content:space-between; align-items:flex-start;
+    margin-bottom:24px; flex-wrap:wrap; gap:16px; }
+  .topbar h2 { font-size:28px; font-weight:800; letter-spacing:-0.8px;
+    background:linear-gradient(135deg,var(--green-900),var(--green-600));
+    background-clip:text; -webkit-background-clip:text; color:transparent; }
+  .topbar h2 span { color:var(--text-soft); font-size:13.5px; font-weight:400;
+    display:block; margin-top:6px; -webkit-text-fill-color:var(--text-soft); }
+  .topbar-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .menu-toggle { display:none; width:42px; height:42px; border-radius:12px;
+    background:var(--card); border:1.5px solid var(--border);
+    align-items:center; justify-content:center; cursor:pointer; font-size:20px; }
 
-  .skeleton { display: inline-block; width: 60px; height: 32px;
-    background: linear-gradient(90deg, #e5eaf0 25%, #eef2f6 50%, #e5eaf0 75%);
-    background-size: 200% 100%; border-radius: 8px;
-    animation: shimmer 1.5s infinite; }
-  @keyframes shimmer { from { background-position: 200% 0; }
-    to { background-position: -200% 0; } }
+  .filtro-contrato-select { padding:10px 14px; border:1.5px solid var(--border);
+    border-radius:11px; font-size:13px; font-family:inherit; font-weight:600;
+    color:var(--text); background:#fff; outline:none; cursor:pointer;
+    min-width:220px; transition:all .2s; }
+  .filtro-contrato-select:focus { border-color:var(--green-600);
+    box-shadow:0 0 0 4px rgba(46,139,87,0.1); }
 
-  /* ============ SIDEBAR ============ */
-  .sidebar { width: 268px;
-    background: linear-gradient(180deg, var(--green-900) 0%, var(--green-800) 100%);
-    color: #fff; padding: 24px 16px; position: fixed; height: 100vh;
-    overflow-y: auto; transition: transform 0.3s ease; z-index: 100;
-    display: flex; flex-direction: column; }
+  .kpi-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));
+    gap:16px; margin-bottom:24px; }
+  .kpi-card { background:#fff; border-radius:var(--radius-lg); padding:22px;
+    box-shadow:var(--shadow-sm); border:1.5px solid var(--border);
+    position:relative; overflow:hidden; }
+  .kpi-card::before { content:''; position:absolute; top:0; left:0;
+    width:100%; height:4px; background:var(--accent,var(--green-600)); }
+  .kpi-label { font-size:11.5px; font-weight:700; text-transform:uppercase;
+    letter-spacing:0.6px; color:var(--text-soft); margin-bottom:8px; }
+  .kpi-value { font-size:34px; font-weight:800; line-height:1;
+    color:var(--text); letter-spacing:-1px; }
+  .kpi-sub { font-size:12px; color:var(--text-soft); margin-top:8px; }
+  .kpi-icon { position:absolute; top:18px; right:18px; font-size:28px; opacity:0.6; }
 
-  .brand { display: flex; align-items: center; justify-content: center;
-    padding: 0 8px 22px; border-bottom: 1px solid rgba(255,255,255,0.08);
-    margin-bottom: 18px; }
+  .section-title { font-size:16px; font-weight:800; margin:24px 0 14px;
+    display:flex; align-items:center; gap:8px; }
+  .section-title::before { content:''; width:4px; height:18px;
+    background:linear-gradient(180deg,var(--green-600),var(--green-500));
+    border-radius:4px; }
 
-  /* ✅ LOGO NA SIDEBAR */
-  .brand-logo {
-    width: 100%;
-    max-width: 200px;
-    height: auto;
-    object-fit: contain;
-    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.2));
-  }
+  .resumo-contratos { display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:14px;
+    margin-bottom:24px; }
+  .resumo-contrato-card { background:#fff; border-radius:var(--radius-lg);
+    padding:18px; border:1.5px solid var(--border); box-shadow:var(--shadow-sm); }
+  .resumo-contrato-card h4 { font-size:14px; font-weight:800; margin-bottom:12px;
+    display:flex; align-items:center; gap:6px; }
+  .resumo-contrato-card .codigo { font-size:10.5px; font-weight:700;
+    color:var(--text-soft); text-transform:uppercase; letter-spacing:0.4px;
+    margin-bottom:4px; }
+  .resumo-stats { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+  .resumo-stat { text-align:center; }
+  .resumo-stat .num { font-size:20px; font-weight:800; margin-bottom:2px; }
+  .resumo-stat .lbl { font-size:9.5px; font-weight:700; color:var(--text-soft);
+    text-transform:uppercase; letter-spacing:0.3px; }
 
-  .nav-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.3px;
-    color: rgba(255,255,255,0.35); padding: 14px 12px 8px; font-weight: 700; }
-  .sidebar nav a { display: flex; align-items: center; gap: 12px;
-    padding: 11px 14px; color: rgba(255,255,255,0.75);
-    text-decoration: none; font-size: 13.5px; font-weight: 500;
-    border-radius: 11px; margin-bottom: 2px;
-    transition: all 0.18s ease; cursor: pointer; }
-  .sidebar nav a:hover { background: rgba(255,255,255,0.07); color: #fff;
-    transform: translateX(2px); }
-  .sidebar nav a.active { background: linear-gradient(90deg, var(--green-600), var(--green-700));
-    color: #fff; box-shadow: 0 6px 14px rgba(46,139,87,0.4); }
-  .sidebar nav a .icon { font-size: 17px; width: 20px; text-align: center; }
-  .sidebar nav a .badge-mini { margin-left: auto; font-size: 10px;
-    background: rgba(255,201,60,0.25); color: var(--yellow);
-    padding: 2px 8px; border-radius: 10px; font-weight: 800; }
+  .inspecoes-recentes { background:#fff; border-radius:var(--radius-lg);
+    padding:24px; border:1.5px solid var(--border); box-shadow:var(--shadow-sm); }
+  .insp-item { display:flex; align-items:center; gap:14px;
+    padding:14px; border-radius:12px; transition:all .2s;
+    border:1.5px solid transparent; margin-bottom:8px; }
+  .insp-item:hover { background:var(--bg); border-color:var(--border); }
+  .insp-item-icon { width:44px; height:44px; border-radius:12px;
+    display:flex; align-items:center; justify-content:center; font-size:22px;
+    background:linear-gradient(135deg,var(--green-100),#d1fae5); flex-shrink:0; }
+  .insp-item-info { flex:1; min-width:0; }
+  .insp-item-info h4 { font-size:13.5px; font-weight:800; margin-bottom:3px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .insp-item-info p { font-size:11.5px; color:var(--text-soft);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .insp-item-pct { font-size:17px; font-weight:800; flex-shrink:0; }
+  .insp-item-pct.ok { color:#047857; }
+  .insp-item-pct.warn { color:#b45309; }
+  .insp-item-pct.bad { color:#991b1b; }
 
-  .sidebar-footer { margin-top: auto; padding-top: 16px;
-    border-top: 1px solid rgba(255,255,255,0.08); display: flex;
-    align-items: center; gap: 10px; padding-left: 8px; }
+  .empty-mini { text-align:center; padding:36px 20px; color:var(--text-soft); }
+  .empty-mini .icon { font-size:44px; opacity:0.4; margin-bottom:10px; }
+  .empty-mini p { font-size:13px; }
 
-  .avatar-sm { width: 38px; height: 38px; border-radius: 50%;
-    background: linear-gradient(135deg, var(--green-500), var(--green-600));
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 700; font-size: 13px; flex-shrink: 0;
-    overflow: hidden; }
-  .avatar-sm img { width: 100%; height: 100%; object-fit: cover; }
+  .toast { position:fixed; bottom:30px; left:50%;
+    transform:translateX(-50%) translateY(120px); background:var(--green-900);
+    color:#fff; padding:15px 26px; border-radius:14px; font-size:13.5px;
+    font-weight:600; box-shadow:0 20px 50px rgba(11,18,32,0.35); z-index:400;
+    transition:transform .35s; max-width:90vw; }
+  .toast.show { transform:translateX(-50%) translateY(0); }
+  .toast.error { background:var(--danger); }
 
-  .sidebar-footer .info { flex: 1; min-width: 0; }
-  .sidebar-footer .info small { display: block;
-    color: rgba(255,255,255,0.5); font-size: 11px; }
-  .sidebar-footer .info strong { font-size: 13px; font-weight: 600;
-    display: block; overflow: hidden; text-overflow: ellipsis;
-    white-space: nowrap; }
-  .btn-logout { background: rgba(255,255,255,0.08); border: none;
-    color: #fff; width: 34px; height: 34px; border-radius: 10px;
-    cursor: pointer; font-size: 14px; transition: all 0.2s;
-    flex-shrink: 0; }
-  .btn-logout:hover { background: var(--danger); }
-
-  /* ============ MAIN ============ */
-  .main { margin-left: 268px; flex: 1; padding: 28px 36px 100px;
-    width: calc(100% - 268px); max-width: 1600px; min-width: 0; }
-  .topbar { display: flex; justify-content: space-between;
-    align-items: flex-start; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
-  .topbar h2 { font-size: 28px; font-weight: 800; letter-spacing: -0.8px;
-    background: linear-gradient(135deg, var(--green-900), var(--green-600));
-    background-clip: text; -webkit-background-clip: text; color: transparent; }
-  .topbar h2 span { color: var(--text-soft); font-size: 13.5px;
-    font-weight: 400; display: block; margin-top: 6px; background: none;
-    -webkit-text-fill-color: var(--text-soft); }
-  .topbar-actions { display: flex; align-items: center; gap: 10px;
-    flex-wrap: wrap; }
-  .menu-toggle { display: none; width: 42px; height: 42px;
-    border-radius: 12px; background: var(--card);
-    border: 1.5px solid var(--border); align-items: center;
-    justify-content: center; cursor: pointer; font-size: 20px;
-    transition: all 0.2s; }
-  .menu-toggle:hover { background: var(--bg-alt); }
-
-  .system-alert { display: none; padding: 16px 20px;
-    border-radius: var(--radius); margin-bottom: 20px;
-    font-size: 13.5px; font-weight: 600;
-    align-items: center; gap: 12px; }
-  .system-alert.show { display: flex; }
-  .system-alert.warning { background: var(--warning-soft); color: #92400e;
-    border-left: 4px solid var(--warning); }
-  .system-alert.danger { background: var(--danger-soft); color: #991b1b;
-    border-left: 4px solid var(--danger); }
-
-  /* ============ CARD GESTÃO ============ */
-  .gestao-card { background: linear-gradient(135deg, var(--green-900), var(--green-700));
-    color: #fff; border-radius: var(--radius-lg); padding: 26px;
-    display: flex; justify-content: space-between; align-items: center;
-    gap: 20px; flex-wrap: wrap; box-shadow: var(--shadow-md);
-    margin-bottom: 24px; position: relative; overflow: hidden; }
-  .gestao-card::before { content: ''; position: absolute;
-    top: -50px; right: -50px; width: 240px; height: 240px;
-    background: radial-gradient(circle, rgba(255,201,60,0.15) 0%, transparent 70%);
-    border-radius: 50%; }
-  .gestao-card-info { display: flex; align-items: center; gap: 18px;
-    position: relative; z-index: 1; flex: 1; min-width: 240px; }
-  .gestao-card-icon { width: 64px; height: 64px;
-    background: linear-gradient(135deg, var(--yellow), var(--yellow-dark));
-    border-radius: 18px; display: flex; align-items: center;
-    justify-content: center; font-size: 30px; color: var(--green-900);
-    box-shadow: 0 8px 20px rgba(255,201,60,0.4); flex-shrink: 0; }
-  .gestao-card-text h3 { font-size: 21px; font-weight: 800;
-    margin-bottom: 5px; display: flex; align-items: center;
-    gap: 10px; flex-wrap: wrap; }
-  .gestao-card-badge { background: rgba(16,185,129,0.2); color: #6ee7b7;
-    padding: 5px 12px; border-radius: 20px; font-size: 10.5px;
-    font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
-  .gestao-card-badge.encerrada { background: rgba(148,163,184,0.25);
-    color: #cbd5e1; }
-  .gestao-card-text p { font-size: 13.5px; color: rgba(255,255,255,0.75); }
-  .gestao-card-actions { display: flex; gap: 10px; flex-wrap: wrap;
-    position: relative; z-index: 1; }
-  .btn-ghost { background: rgba(255,255,255,0.12); color: #fff;
-    border: 1px solid rgba(255,255,255,0.15); padding: 11px 20px;
-    border-radius: 11px; font-size: 13px; font-weight: 600;
-    cursor: pointer; transition: all 0.2s; display: inline-flex;
-    align-items: center; gap: 8px; font-family: inherit; }
-  .btn-ghost:hover { background: rgba(255,255,255,0.22);
-    transform: translateY(-2px); }
-
-  /* ============ KPIs ============ */
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 20px; margin-bottom: 24px; }
-  .kpi { background: var(--card); padding: 22px; border-radius: var(--radius);
-    box-shadow: var(--shadow-sm); border: 1.5px solid var(--border);
-    transition: all 0.25s; position: relative; overflow: hidden;
-    cursor: pointer; }
-  .kpi::before { content: ''; position: absolute; top: 0; left: 0;
-    width: 4px; height: 100%; background: var(--green-600); }
-  .kpi.info::before { background: var(--info); }
-  .kpi:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg);
-    border-color: var(--border-strong); }
-  .kpi-header { display: flex; justify-content: space-between;
-    align-items: center; margin-bottom: 14px; }
-
-  /* ✅ ÍCONE DE FUNDO NOS KPIs */
-  .kpi-bg-icon {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    width: 40px;
-    height: 40px;
-    object-fit: contain;
-    opacity: 0.13;
-    pointer-events: none;
-  }
-  .kpi-icon { width: 44px; height: 44px; border-radius: 12px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 20px; background: rgba(46,139,87,0.1); }
-  .kpi.info .kpi-icon { background: rgba(59,130,246,0.12); }
-  .kpi-value { font-size: 32px; font-weight: 800; letter-spacing: -1px;
-    line-height: 1; margin-bottom: 6px; }
-  .kpi-label { font-size: 13px; color: var(--text-soft); font-weight: 500; }
-  .kpi-trend { font-size: 11.5px; font-weight: 600; margin-top: 12px;
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 4px 10px; border-radius: 20px; }
-  .trend-neutral { background: rgba(100,116,139,0.12); color: var(--text-soft); }
-
-  /* ============ ATALHOS ============ */
-  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 20px; margin-bottom: 24px; }
-  .atalho-card { background: var(--card); border-radius: var(--radius-lg);
-    padding: 24px; box-shadow: var(--shadow-sm);
-    border: 1.5px solid var(--border); cursor: pointer;
-    transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
-    display: flex; align-items: center; gap: 16px;
-    position: relative; overflow: hidden; }
-  .atalho-card:hover { transform: translateY(-5px);
-    box-shadow: var(--shadow-lg); border-color: var(--green-600); }
-  .atalho-card::after { content: '→'; position: absolute; right: 22px;
-    top: 50%; transform: translateY(-50%); font-size: 20px;
-    color: var(--text-soft); opacity: 0.3; transition: all 0.25s; }
-  .atalho-card:hover::after { opacity: 1; color: var(--green-600);
-    transform: translateY(-50%) translateX(6px); }
-  .atalho-icon { width: 56px; height: 56px; border-radius: 16px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 26px; flex-shrink: 0; transition: transform 0.3s; }
-  .atalho-card:hover .atalho-icon { transform: scale(1.1) rotate(-5deg); }
-  .atalho-icon.membros    { background: linear-gradient(135deg, rgba(46,139,87,0.15), rgba(46,139,87,0.25)); }
-  .atalho-icon.checklists { background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(59,130,246,0.25)); }
-  .atalho-icon.inspecoes  { background: linear-gradient(135deg, rgba(255,201,60,0.25), rgba(255,201,60,0.35)); }
-  .atalho-info { flex: 1; min-width: 0; }
-  .atalho-info h4 { font-size: 15px; font-weight: 800; margin-bottom: 4px;
-    letter-spacing: -0.2px; }
-  .atalho-info p { font-size: 12.5px; color: var(--text-soft);
-    line-height: 1.4; }
-
-  /* ============ CARDS ============ */
-  .card { background: var(--card); border-radius: var(--radius-lg);
-    padding: 26px; box-shadow: var(--shadow-sm);
-    border: 1.5px solid var(--border); }
-  .card-header { display: flex; justify-content: space-between;
-    align-items: center; margin-bottom: 20px; gap: 12px; flex-wrap: wrap; }
-  .card-header h3 { font-size: 16px; font-weight: 800;
-    letter-spacing: -0.3px; }
-  .card-header a { font-size: 12.5px; color: var(--green-600);
-    text-decoration: none; font-weight: 700; cursor: pointer;
-    transition: all 0.2s; white-space: nowrap; }
-  .card-header a:hover { text-decoration: underline;
-    color: var(--green-700); }
-
-  .insp-list { list-style: none; }
-  .insp-item { display: flex; align-items: center; gap: 14px;
-    padding: 14px 0; border-bottom: 1px solid var(--border);
-    font-size: 13.5px; cursor: pointer; transition: all 0.2s; }
-  .insp-item:last-child { border-bottom: none; }
-  .insp-item:hover { padding-left: 6px; }
-  .insp-avatar { width: 44px; height: 44px; border-radius: 12px;
-    background: linear-gradient(135deg, var(--green-500), var(--green-700));
-    display: flex; align-items: center; justify-content: center;
-    color: #fff; font-weight: 800; font-size: 15px;
-    flex-shrink: 0; overflow: hidden; }
-  .insp-avatar img { width: 100%; height: 100%; object-fit: cover; }
-  .insp-info { flex: 1; min-width: 0; }
-  .insp-info strong { display: block; font-size: 13.5px; font-weight: 700;
-    color: var(--text); margin-bottom: 2px; overflow: hidden;
-    text-overflow: ellipsis; white-space: nowrap; }
-  .insp-info small { color: var(--text-soft); font-size: 11.5px;
-    font-weight: 500; overflow: hidden; text-overflow: ellipsis;
-    white-space: nowrap; display: block; }
-  .insp-result { padding: 5px 11px; border-radius: 20px;
-    font-size: 11px; font-weight: 800; text-transform: uppercase;
-    letter-spacing: 0.3px; flex-shrink: 0; }
-  .insp-result.ok { background: var(--success-soft); color: #047857; }
-  .insp-result.nok { background: var(--danger-soft); color: #991b1b; }
-  .insp-result.parcial { background: var(--warning-soft); color: #92400e; }
-
-  .empty-state { text-align: center; padding: 40px 20px;
-    color: var(--text-soft); width: 100%; }
-  .empty-state p { font-size: 13.5px; font-weight: 600;
-    margin-bottom: 4px; }
-  .empty-state small { font-size: 11.5px; color: var(--text-muted); }
-
-  /* ============ TOAST ============ */
-  .toast { position: fixed; bottom: 30px; left: 50%;
-    transform: translateX(-50%) translateY(120px);
-    background: var(--green-900); color: #fff;
-    padding: 15px 26px; border-radius: 14px;
-    font-size: 13.5px; font-weight: 600;
-    box-shadow: 0 20px 50px rgba(11,18,32,0.35);
-    z-index: 400; transition: transform 0.35s;
-    max-width: 90vw; display: flex; align-items: center; gap: 10px; }
-  .toast.show { transform: translateX(-50%) translateY(0); }
-  .toast.error { background: var(--danger); }
-  .toast.success { background: var(--success); }
-
-  /* ============ RESPONSIVO ============ */
-  @media (max-width: 768px) {
-    .sidebar { transform: translateX(-100%); }
-    .sidebar.open { transform: translateX(0); }
-    .main { margin-left: 0; width: 100%; padding: 20px 16px 100px; }
-    .topbar h2 { font-size: 22px; }
-    .kpi-value { font-size: 26px; }
-    .menu-toggle { display: flex; }
-    .gestao-card { flex-direction: column; align-items: flex-start; }
-    .gestao-card-actions { width: 100%; }
-    .gestao-card-actions .btn-ghost { flex: 1; justify-content: center; }
-    .brand-logo { max-width: 160px; }
+  @media (max-width:768px) {
+    .sidebar { transform:translateX(-100%); }
+    .sidebar.open { transform:translateX(0); }
+    .main { margin-left:0; width:100%; padding:20px 16px 100px; }
+    .topbar h2 { font-size:22px; }
+    .menu-toggle { display:flex; }
+    .brand-logo { max-width:160px; }
+    .kpi-grid { grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); }
+    .kpi-value { font-size:26px; }
   }
 </style>
 </head>
 <body>
 
-<!-- ============ LOADING SIMPLIFICADO ============ -->
 <div class="loading-overlay" id="loadingOverlay">
   <img src="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/icone-app.png"
        alt="CIPA Ativa" class="loading-logo">
-  <p style="font-weight:600; font-size:14px;">Carregando painel...</p>
+  <p style="font-weight:600; font-size:14px;">Carregando dashboard...</p>
 </div>
 
-<!-- ============ SIDEBAR ============ -->
 <aside class="sidebar" id="sidebar">
   <div class="brand">
     <img src="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/logo-cipa-ativa.png"
          alt="CIPA Ativa" class="brand-logo">
   </div>
-
   <div class="nav-label">Painel</div>
   <nav>
     <a class="active"><span class="icon">📊</span> Dashboard</a>
     <a onclick="window.location.href='membros.html'"><span class="icon">👥</span> Membros da CIPA</a>
   </nav>
-
+  <div class="nav-label">Cadastros</div>
+  <nav>
+    <a onclick="window.location.href='contratos.html'"><span class="icon">🏢</span> Contratos</a>
+  </nav>
   <div class="nav-label">Inspeções</div>
   <nav>
-    <a onclick="window.location.href='inspecoes.html'">
-      <span class="icon">🔍</span> Ver Inspeções
-      <span class="badge-mini" id="badgeInsp" style="display:none;">0</span>
-    </a>
+    <a onclick="window.location.href='inspecoes.html'"><span class="icon">🔍</span> Ver Inspeções</a>
     <a onclick="window.location.href='checklists.html'"><span class="icon">📋</span> Checklists</a>
   </nav>
-
   <div class="sidebar-footer">
     <div class="avatar-sm" id="userAvatar">?</div>
     <div class="info">
@@ -377,109 +211,27 @@
   </div>
 </aside>
 
-<!-- ============ MAIN ============ -->
 <main class="main">
   <div class="topbar">
-    <h2>Painel SESMT
-      <span id="saudacao">Bem-vindo ao centro de comando da CIPA.</span>
+    <h2>Dashboard
+      <span>Visão geral das inspeções e da CIPA em tempo real</span>
     </h2>
     <div class="topbar-actions">
+      <select class="filtro-contrato-select" id="filtroContrato"
+              onchange="carregarDashboard()">
+        <option value="todos">🏢 Todos os contratos</option>
+      </select>
       <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
     </div>
   </div>
 
-  <div class="system-alert warning" id="alertSemGestao">
-    ⚠️ <strong>Nenhuma gestão ativa.</strong>
-    Crie uma gestão em <a onclick="window.location.href='membros.html'" style="color:inherit; font-weight:800; text-decoration:underline; cursor:pointer;">Membros da CIPA</a> para começar.
-  </div>
+  <div class="kpi-grid" id="kpiGrid"></div>
 
-  <div class="system-alert danger" id="alertErro">
-    ❌ <strong>Erro de conexão.</strong>
-    <span id="erroTexto">Verifique o console (F12).</span>
-  </div>
+  <div class="section-title">📊 Resumo por Contrato</div>
+  <div class="resumo-contratos" id="resumoContratos"></div>
 
-  <div class="gestao-card" id="gestaoCard">
-    <div class="gestao-card-info">
-      <div class="gestao-card-icon" id="gestaoIcone">🏛️</div>
-      <div class="gestao-card-text">
-        <h3>
-          <span id="gestaoTitulo">Carregando...</span>
-          <span class="gestao-card-badge" id="gestaoBadge">—</span>
-        </h3>
-        <p id="gestaoPeriodo">—</p>
-      </div>
-    </div>
-    <div class="gestao-card-actions" id="gestaoActions">
-      <button class="btn-ghost" onclick="window.location.href='membros.html'">
-        👥 Gerenciar Membros
-      </button>
-    </div>
-  </div>
-
-  <section class="kpis">
-    <div class="kpi" onclick="window.location.href='membros.html'">
-      <img src="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/icone-app.png"
-           class="kpi-bg-icon" alt="">
-      <div class="kpi-header"><div class="kpi-icon">👥</div></div>
-      <div class="kpi-value" id="kpiMembros"><span class="skeleton"></span></div>
-      <div class="kpi-label">Membros na gestão atual</div>
-      <span class="kpi-trend trend-neutral" id="kpiMembrosTrend">Carregando...</span>
-    </div>
-
-    <div class="kpi info" onclick="window.location.href='checklists.html'">
-      <img src="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/icone-app.png"
-           class="kpi-bg-icon" alt="">
-      <div class="kpi-header"><div class="kpi-icon">📋</div></div>
-      <div class="kpi-value" id="kpiChecklists"><span class="skeleton"></span></div>
-      <div class="kpi-label">Checklists disponíveis</div>
-      <span class="kpi-trend trend-neutral" id="kpiChecklistsTrend">Carregando...</span>
-    </div>
-
-    <div class="kpi" onclick="window.location.href='inspecoes.html'">
-      <img src="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/icone-app.png"
-           class="kpi-bg-icon" alt="">
-      <div class="kpi-header"><div class="kpi-icon">🔍</div></div>
-      <div class="kpi-value" id="kpiInspecoes"><span class="skeleton"></span></div>
-      <div class="kpi-label">Inspeções realizadas</div>
-      <span class="kpi-trend trend-neutral" id="kpiInspecoesTrend">Carregando...</span>
-    </div>
-  </section>
-
-  <div class="grid-3">
-    <div class="atalho-card" onclick="window.location.href='membros.html'">
-      <div class="atalho-icon membros">👥</div>
-      <div class="atalho-info">
-        <h4>Membros da CIPA</h4>
-        <p>Cadastrar e gerenciar cipeiros</p>
-      </div>
-    </div>
-
-    <div class="atalho-card" onclick="window.location.href='checklists.html'">
-      <div class="atalho-icon checklists">📋</div>
-      <div class="atalho-info">
-        <h4>Checklists</h4>
-        <p>Criar modelos (EPI, 5S, RAC...)</p>
-      </div>
-    </div>
-
-    <div class="atalho-card" onclick="window.location.href='inspecoes.html'">
-      <div class="atalho-icon inspecoes">🔍</div>
-      <div class="atalho-info">
-        <h4>Ver Inspeções</h4>
-        <p>Respostas + exportar PDF</p>
-      </div>
-    </div>
-  </div>
-
-  <section id="secaoInspecoes" style="display:none; margin-bottom:24px;">
-    <div class="card">
-      <div class="card-header">
-        <h3>🔍 Últimas Inspeções</h3>
-        <a onclick="window.location.href='inspecoes.html'">Ver todas →</a>
-      </div>
-      <ul class="insp-list" id="listaInspecoes"></ul>
-    </div>
-  </section>
+  <div class="section-title">🕐 Últimas Inspeções</div>
+  <div class="inspecoes-recentes" id="inspecoesRecentes"></div>
 </main>
 
 <div class="toast" id="toast"></div>
@@ -493,50 +245,51 @@
 
 <script>
   let usuario = null;
-  const log = (...args) => console.log('🔎 [DASHBOARD]', ...args);
+  let contratos = [];
+  let inspecoes = [];
+  let membros = [];
+  let contratoFiltro = 'todos';
+
+  const log = (...a) => console.log('📊 [DASH]', ...a);
 
   let toastTimer;
-  function mostrarToast(msg, tipo = '') {
+  function mostrarToast(msg, erro = false) {
     const t = document.getElementById('toast');
     t.textContent = msg;
-    t.className = 'toast show ' + tipo;
+    t.classList.toggle('error', erro);
+    t.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
   }
 
   function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
-
-  async function verificarLogin() {
-    const { data: { session }, error } = await db.auth.getSession();
-    if (error) { log('Erro sessão:', error); return false; }
-    if (!session) { window.location.href = 'index.html'; return false; }
-    usuario = {
-      id: session.user.id,
-      email: session.user.email,
-      nome: (session.user.email || 'user').split('@')[0]
-    };
-    return true;
+  function escaparHtml(s) {
+    if (s == null) return '';
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function iniciais(nome) {
+    return (nome || '').split(' ').filter(Boolean).slice(0,2)
+      .map(n => n[0].toUpperCase()).join('');
   }
 
+  async function verificarLogin() {
+    const { data: { session } } = await db.auth.getSession();
+    if (!session) { window.location.href = 'index.html'; return false; }
+    usuario = { id: session.user.id, email: session.user.email,
+      nome: (session.user.email || 'user').split('@')[0] };
+    return true;
+  }
   function aplicarUsuario() {
     if (!usuario) return;
-    const iniciais = usuario.nome.split(/[\s._-]+/).filter(Boolean).slice(0, 2)
-      .map(n => n[0].toUpperCase()).join('');
-
-    const avatarEl = document.getElementById('userAvatar');
-    if (iniciais) {
-      avatarEl.textContent = iniciais;
-    } else {
-      avatarEl.innerHTML = `<img src="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/icone-app.png" style="width:70%;height:70%;object-fit:contain;">`;
-    }
-
+    const ini = iniciais(usuario.nome);
+    const el = document.getElementById('userAvatar');
+    if (ini) el.textContent = ini;
+    else el.innerHTML = `<img src="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/icone-app.png" style="width:70%;height:70%;object-fit:contain;">`;
     document.getElementById('userName').textContent =
       usuario.nome.charAt(0).toUpperCase() + usuario.nome.slice(1);
     document.getElementById('userRole').textContent = '🔑 SESMT';
-    document.getElementById('saudacao').textContent =
-      `Olá, ${usuario.nome.charAt(0).toUpperCase() + usuario.nome.slice(1)}! Aqui está o resumo.`;
   }
-
   async function fazerLogout() {
     if (!confirm('Deseja sair do sistema?')) return;
     await db.auth.signOut();
@@ -544,141 +297,179 @@
     window.location.href = 'index.html';
   }
 
-  function mostrarAlerta(id, msg) {
-    const el = document.getElementById(id);
-    if (el) {
-      if (msg && id === 'alertErro') {
-        document.getElementById('erroTexto').textContent = msg;
-      }
-      el.classList.add('show');
-    }
-  }
-  function esconderAlerta(id) {
-    const el = document.getElementById(id);
-    if (el) el.classList.remove('show');
+  async function carregarContratos() {
+    const { data } = await db.from('contratos').select('*')
+      .eq('ativo', true).order('nome');
+    contratos = data || [];
+
+    const sel = document.getElementById('filtroContrato');
+    const atual = sel.value;
+    sel.innerHTML = '<option value="todos">🏢 Todos os contratos</option>' +
+      contratos.map(c => `<option value="${c.id}">${escaparHtml(c.nome)}${c.codigo ? ' ('+escaparHtml(c.codigo)+')' : ''}</option>`).join('');
+    if (atual && [...sel.options].some(o => o.value === atual)) sel.value = atual;
   }
 
-  async function carregarDados() {
-    try {
-      log('Carregando dados...');
+  async function carregarDashboard() {
+    contratoFiltro = document.getElementById('filtroContrato').value;
 
-      const { data: gestoes, error: errG } = await db
-        .from('gestoes').select('*').order('ano_inicio', { ascending: false });
-      if (errG) throw new Error('Erro ao carregar gestões: ' + errG.message);
+    log('Carregando... filtro contrato:', contratoFiltro);
 
-      const temGestao = gestoes && gestoes.length > 0;
-      let gestaoAtiva = null;
+    // Inspeções
+    let qInsp = db.from('inspecoes').select('*').order('created_at', { ascending: false });
+    if (contratoFiltro !== 'todos') qInsp = qInsp.eq('contrato_id', contratoFiltro);
+    const { data: dataInsp, error: errInsp } = await qInsp;
+    if (errInsp) { log('Erro inspeções:', errInsp); mostrarToast('❌ ' + errInsp.message, true); }
+    inspecoes = dataInsp || [];
 
-      if (temGestao) {
-        gestaoAtiva = gestoes.find(g => g.em_vigor) || gestoes[0];
-        const emVigor = gestaoAtiva.em_vigor;
+    // Membros ativos
+    let qMem = db.from('members').select('*').eq('ativo', true);
+    if (contratoFiltro !== 'todos') qMem = qMem.eq('contrato_id', contratoFiltro);
+    const { data: dataMem } = await qMem;
+    membros = dataMem || [];
 
-        document.getElementById('gestaoTitulo').textContent = gestaoAtiva.titulo;
-        document.getElementById('gestaoPeriodo').textContent =
-          `${gestaoAtiva.ano_inicio} — ${gestaoAtiva.ano_fim}${gestaoAtiva.empresa ? ' • ' + gestaoAtiva.empresa : ''}`;
+    renderizarKPIs();
+    renderizarResumoContratos();
+    renderizarInspecoesRecentes();
+  }
 
-        const badge = document.getElementById('gestaoBadge');
-        badge.textContent = emVigor ? 'EM VIGOR' : 'ENCERRADA';
-        badge.classList.toggle('encerrada', !emVigor);
+  function renderizarKPIs() {
+    const total = inspecoes.length;
+    const mediaPct = total > 0
+      ? (inspecoes.reduce((s, i) => s + parseFloat(i.percentual_conformidade || 0), 0) / total).toFixed(1)
+      : '0.0';
 
-        document.getElementById('gestaoIcone').textContent = emVigor ? '🏛️' : '📁';
-        esconderAlerta('alertSemGestao');
+    const inicioMes = new Date();
+    inicioMes.setDate(1);
+    inicioMes.setHours(0, 0, 0, 0);
+    const inspsMes = inspecoes.filter(i => new Date(i.created_at) >= inicioMes).length;
 
-        const { count: countMembros } = await db
-          .from('members').select('*', { count: 'exact', head: true })
-          .eq('gestao_id', gestaoAtiva.id).eq('ativo', true);
+    const totalNC = inspecoes.reduce((s, i) => s + (parseInt(i.total_nao_conformes || 0) || 0), 0);
 
-        document.getElementById('kpiMembros').textContent = countMembros || 0;
-        document.getElementById('kpiMembrosTrend').textContent =
-          countMembros > 0 ? `✅ ${countMembros} cadastrados` : '⚠️ Nenhum cadastrado';
-      } else {
-        document.getElementById('gestaoTitulo').textContent = 'Nenhuma gestão';
-        document.getElementById('gestaoPeriodo').textContent = 'Crie a primeira gestão para começar';
-        const badge = document.getElementById('gestaoBadge');
-        badge.textContent = 'SEM GESTÃO';
-        badge.classList.add('encerrada');
-        document.getElementById('gestaoIcone').textContent = '⚠️';
-        mostrarAlerta('alertSemGestao');
-        document.getElementById('kpiMembros').textContent = '0';
-        document.getElementById('kpiMembrosTrend').textContent = 'Sem gestão ativa';
-      }
+    const grid = document.getElementById('kpiGrid');
+    grid.innerHTML = `
+      <div class="kpi-card" style="--accent:var(--green-600);">
+        <div class="kpi-icon">🔍</div>
+        <div class="kpi-label">Total de Inspeções</div>
+        <div class="kpi-value">${total}</div>
+        <div class="kpi-sub">${inspsMes} neste mês</div>
+      </div>
+      <div class="kpi-card" style="--accent:var(--info);">
+        <div class="kpi-icon">📈</div>
+        <div class="kpi-label">Conformidade Média</div>
+        <div class="kpi-value">${mediaPct}%</div>
+        <div class="kpi-sub">${total > 0 ? 'baseado em ' + total + ' inspeções' : 'sem dados'}</div>
+      </div>
+      <div class="kpi-card" style="--accent:var(--danger);">
+        <div class="kpi-icon">⚠️</div>
+        <div class="kpi-label">Não Conformidades</div>
+        <div class="kpi-value">${totalNC}</div>
+        <div class="kpi-sub">total acumulado</div>
+      </div>
+      <div class="kpi-card" style="--accent:var(--yellow-dark);">
+        <div class="kpi-icon">👥</div>
+        <div class="kpi-label">Cipeiros Ativos</div>
+        <div class="kpi-value">${membros.length}</div>
+        <div class="kpi-sub">${contratoFiltro === 'todos' ? 'todos os contratos' : 'no contrato selecionado'}</div>
+      </div>
+    `;
+  }
 
-      const { count: countChecklists } = await db
-        .from('checklists').select('*', { count: 'exact', head: true })
-        .eq('ativo', true);
-
-      document.getElementById('kpiChecklists').textContent = countChecklists || 0;
-      document.getElementById('kpiChecklistsTrend').textContent =
-        countChecklists > 0 ? `📋 ${countChecklists} modelo${countChecklists > 1 ? 's' : ''}` : '⚠️ Nenhum criado';
-
-      const { count: countInspecoes } = await db
-        .from('inspecoes').select('*', { count: 'exact', head: true });
-
-      document.getElementById('kpiInspecoes').textContent = countInspecoes || 0;
-      document.getElementById('kpiInspecoesTrend').textContent =
-        countInspecoes > 0 ? `✅ ${countInspecoes} realizada${countInspecoes > 1 ? 's' : ''}` : '📭 Nenhuma ainda';
-
-      if (countInspecoes > 0) {
-        const b = document.getElementById('badgeInsp');
-        b.textContent = countInspecoes > 99 ? '99+' : countInspecoes;
-        b.style.display = 'inline-block';
-      }
-
-      if (countInspecoes > 0) {
-        const { data: ultimas } = await db
-          .from('inspecoes').select('*')
-          .order('created_at', { ascending: false }).limit(5);
-
-        if (ultimas && ultimas.length > 0) {
-          document.getElementById('secaoInspecoes').style.display = 'block';
-          const lista = document.getElementById('listaInspecoes');
-          lista.innerHTML = '';
-
-          ultimas.forEach(i => {
-            const pct = parseFloat(i.percentual_conformidade) || 0;
-            let cls = 'ok';
-            if (pct < 70) cls = 'nok';
-            else if (pct < 90) cls = 'parcial';
-
-            const dataFmt = new Date(i.created_at).toLocaleDateString('pt-BR');
-            const li = document.createElement('li');
-            li.className = 'insp-item';
-            li.onclick = () => window.location.href = 'inspecoes.html';
-            li.innerHTML = `
-              <div class="insp-avatar">${(i.cipeiro_nome || 'XX').substring(0, 2).toUpperCase()}</div>
-              <div class="insp-info">
-                <strong>${i.cipeiro_nome || '—'}</strong>
-                <small>${i.checklist_titulo || '—'} • ${i.local_inspecionado || 'Sem local'} • ${dataFmt}</small>
-              </div>
-              <div class="insp-result ${cls}">${pct.toFixed(0)}%</div>
-            `;
-            lista.appendChild(li);
-          });
-        }
-      }
-
-      document.querySelectorAll('.skeleton').forEach(s => s.remove());
-      log('✅ Dados carregados.');
-    } catch (err) {
-      log('❌ Erro:', err);
-      mostrarAlerta('alertErro', err.message || 'Erro desconhecido');
-      document.querySelectorAll('.skeleton').forEach(s => s.remove());
+  async function renderizarResumoContratos() {
+    const grid = document.getElementById('resumoContratos');
+    if (contratos.length === 0) {
+      grid.innerHTML = `<div class="empty-mini" style="grid-column:1/-1;">
+        <div class="icon">🏢</div><p>Nenhum contrato cadastrado ainda.</p></div>`;
+      return;
     }
+
+    const cards = [];
+    for (const c of contratos) {
+      const { count: nInsp } = await db.from('inspecoes')
+        .select('*', { count: 'exact', head: true }).eq('contrato_id', c.id);
+
+      const { data: insps } = await db.from('inspecoes')
+        .select('percentual_conformidade').eq('contrato_id', c.id);
+
+      const pct = insps && insps.length > 0
+        ? (insps.reduce((s, i) => s + parseFloat(i.percentual_conformidade || 0), 0) / insps.length).toFixed(1)
+        : '—';
+
+      const { count: nMem } = await db.from('members')
+        .select('*', { count: 'exact', head: true })
+        .eq('contrato_id', c.id).eq('ativo', true);
+
+      const corPct = pct === '—' ? '#94a3b8'
+        : parseFloat(pct) >= 90 ? '#047857'
+        : parseFloat(pct) >= 70 ? '#b45309' : '#991b1b';
+
+      cards.push(`
+        <div class="resumo-contrato-card">
+          ${c.codigo ? `<div class="codigo">${escaparHtml(c.codigo)}</div>` : ''}
+          <h4>🏢 ${escaparHtml(c.nome)}</h4>
+          <div class="resumo-stats">
+            <div class="resumo-stat">
+              <div class="num" style="color:var(--green-700);">${nInsp || 0}</div>
+              <div class="lbl">Inspeções</div>
+            </div>
+            <div class="resumo-stat">
+              <div class="num" style="color:var(--green-700);">${nMem || 0}</div>
+              <div class="lbl">Cipeiros</div>
+            </div>
+            <div class="resumo-stat">
+              <div class="num" style="color:${corPct};">${pct}${pct !== '—' ? '%' : ''}</div>
+              <div class="lbl">Conform.</div>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+    grid.innerHTML = cards.join('');
+  }
+
+  function renderizarInspecoesRecentes() {
+    const box = document.getElementById('inspecoesRecentes');
+    if (inspecoes.length === 0) {
+      box.innerHTML = `<div class="empty-mini">
+        <div class="icon">📭</div>
+        <p>Nenhuma inspeção registrada ${contratoFiltro === 'todos' ? 'ainda' : 'neste contrato'}.</p>
+      </div>`;
+      return;
+    }
+
+    const recentes = inspecoes.slice(0, 8);
+    box.innerHTML = '';
+    recentes.forEach(i => {
+      const pct = parseFloat(i.percentual_conformidade || 0);
+      const clsPct = pct >= 90 ? 'ok' : pct >= 70 ? 'warn' : 'bad';
+      const contrato = contratos.find(c => c.id === i.contrato_id);
+
+      const item = document.createElement('div');
+      item.className = 'insp-item';
+      item.innerHTML = `
+        <div class="insp-item-icon">📋</div>
+        <div class="insp-item-info">
+          <h4>${escaparHtml(i.checklist_titulo || 'Inspeção')}</h4>
+          <p>
+            👤 ${escaparHtml(i.cipeiro_nome || '—')}
+            • 📍 ${escaparHtml(i.local_inspecionado || '—')}
+            ${contrato ? '• 🏢 ' + escaparHtml(contrato.nome) : ''}
+            • ${new Date(i.created_at).toLocaleDateString('pt-BR')}
+          </p>
+        </div>
+        <div class="insp-item-pct ${clsPct}">${pct.toFixed(0)}%</div>
+      `;
+      box.appendChild(item);
+    });
   }
 
   (async function init() {
-    log('Iniciando dashboard...');
-    const logado = await verificarLogin();
-    if (!logado) return;
+    log('Iniciando dashboard.html...');
+    const ok = await verificarLogin();
+    if (!ok) return;
     aplicarUsuario();
-    await carregarDados();
+    await carregarContratos();
+    await carregarDashboard();
     setTimeout(() => document.getElementById('loadingOverlay').classList.add('hidden'), 400);
-
-    setInterval(async () => {
-      const { data: { session } } = await db.auth.getSession();
-      if (!session) window.location.href = 'index.html';
-    }, 5 * 60 * 1000);
-
     log('✅ Pronto.');
   })();
 </script>
