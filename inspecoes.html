@@ -136,7 +136,7 @@
   .insp-card-pct.warn .num { color:#b45309; }
   .insp-card-pct.bad .num { color:#991b1b; }
   .insp-card-stats { display:flex; gap:16px; padding-top:12px;
-    border-top:1px solid var(--border); font-size:12px; }
+    border-top:1px solid var(--border); font-size:12px; flex-wrap:wrap; }
   .insp-stat { display:flex; align-items:center; gap:6px;
     color:var(--text-soft); font-weight:600; }
   .insp-stat strong { color:var(--text); font-weight:800; }
@@ -300,7 +300,7 @@
   <div class="empty-state" id="emptyState" style="display:none;">
     <div class="empty-icon">📭</div>
     <h3>Nenhuma inspeção encontrada</h3>
-    <p>As inspeções enviadas pelos cipeiros aparecerão aqui automaticamente.</p>
+    <p>As inspeções enviadas pelos cipeiros aparecerão aqui automaticamente. Inspeções de CIPAs encerradas ficam disponíveis no relatório do contrato.</p>
   </div>
 </main>
 
@@ -369,6 +369,7 @@
       nome: (session.user.email || 'user').split('@')[0] };
     return true;
   }
+
   function aplicarUsuario() {
     if (!usuario) return;
     const ini = iniciais(usuario.nome);
@@ -379,6 +380,7 @@
       usuario.nome.charAt(0).toUpperCase() + usuario.nome.slice(1);
     document.getElementById('userRole').textContent = '🔑 SESMT';
   }
+
   async function fazerLogout() {
     if (!confirm('Deseja sair do sistema?')) return;
     await db.auth.signOut();
@@ -395,13 +397,15 @@
       contratos.map(c => `<option value="${c.id}">${escaparHtml(c.nome)}${c.codigo ? ' ('+escaparHtml(c.codigo)+')' : ''}</option>`).join('');
   }
 
+  // ✅ Busca apenas inspeções NÃO arquivadas
   async function carregarInspecoes() {
     log('Carregando inspeções...');
     const { data, error } = await db.from('inspecoes').select('*')
+      .eq('arquivada', false)
       .order('created_at', { ascending: false });
     if (error) { log('Erro:', error); mostrarToast('❌ ' + error.message, true); return; }
     inspecoes = data || [];
-    log('Total inspeções:', inspecoes.length);
+    log('Total inspeções (não arquivadas):', inspecoes.length);
     renderizar();
   }
 
