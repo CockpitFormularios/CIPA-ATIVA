@@ -202,6 +202,7 @@
   <div class="nav-label">Cadastros</div>
   <nav>
     <a onclick="window.location.href='contratos.html'"><span class="icon">🏢</span> Contratos</a>
+    <a onclick="window.location.href='gestoes.html'"><span class="icon">📅</span> Gestões da CIPA</a>
   </nav>
   <div class="nav-label">Inspeções</div>
   <nav>
@@ -307,7 +308,6 @@
     window.location.href = 'index.html';
   }
 
-  // ============ CARREGAR CONTRATOS ============
   async function carregarContratos() {
     const { data } = await db.from('contratos').select('*')
       .eq('ativo', true).order('nome');
@@ -320,19 +320,16 @@
     if (atual && [...sel.options].some(o => o.value === atual)) sel.value = atual;
   }
 
-  // ============ CARREGAR GESTÕES EM VIGOR ============
   async function carregarGestoes() {
     const { data } = await db.from('gestoes').select('*').eq('em_vigor', true);
     gestoesEmVigor = {};
     (data || []).forEach(g => { if (g.contrato_id) gestoesEmVigor[g.contrato_id] = g; });
   }
 
-  // ============ CARREGAR DASHBOARD ============
   async function carregarDashboard() {
     contratoFiltro = document.getElementById('filtroContrato').value;
     log('Carregando... filtro contrato:', contratoFiltro);
 
-    // ✅ Inspeções NÃO arquivadas (as arquivadas ficam só no relatório do contrato)
     let qInsp = db.from('inspecoes').select('*')
       .eq('arquivada', false)
       .order('created_at', { ascending: false });
@@ -342,7 +339,6 @@
     if (errInsp) { log('Erro inspeções:', errInsp); mostrarToast('❌ ' + errInsp.message, true); }
     inspecoes = dataInsp || [];
 
-    // Membros ativos
     let qMem = db.from('members').select('*').eq('ativo', true);
     if (contratoFiltro !== 'todos') qMem = qMem.eq('contrato_id', contratoFiltro);
     const { data: dataMem } = await qMem;
@@ -410,7 +406,6 @@
       const gestao = gestoesEmVigor[c.id];
       const cipaViva = !!gestao;
 
-      // ✅ Conta só inspeções NÃO arquivadas
       const { count: nInspAtivas } = await db.from('inspecoes')
         .select('*', { count: 'exact', head: true })
         .eq('contrato_id', c.id)
@@ -425,7 +420,6 @@
         ? (insps.reduce((s, i) => s + parseFloat(i.percentual_conformidade || 0), 0) / insps.length).toFixed(1)
         : '—';
 
-      // Membros ativos (só se CIPA viva)
       let nMem = 0;
       if (cipaViva) {
         const { count } = await db.from('members')
