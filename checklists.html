@@ -9,7 +9,6 @@
 <link rel="icon" type="image/png" sizes="16x16" href="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/icone-app.png">
 <link rel="shortcut icon" href="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/icone-app.png">
 <link rel="apple-touch-icon" sizes="180x180" href="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/icone-app.png">
-
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
   :root {
@@ -58,7 +57,6 @@
   .brand-logo { width: 100%; max-width: 200px; height: auto;
     object-fit: contain;
     filter: drop-shadow(0 4px 12px rgba(0,0,0,0.2)); }
-
   .nav-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.3px;
     color: rgba(255,255,255,0.35); padding: 14px 12px 8px; font-weight: 700; }
   .sidebar nav a { display: flex; align-items: center; gap: 12px;
@@ -415,6 +413,7 @@
   <div class="nav-label">Cadastros</div>
   <nav>
     <a onclick="window.location.href='contratos.html'"><span class="icon">🏢</span> Contratos</a>
+    <a onclick="window.location.href='gestoes.html'"><span class="icon">📅</span> Gestões da CIPA</a>
   </nav>
 
   <div class="nav-label">Inspeções</div>
@@ -746,7 +745,6 @@
     let lista = checklists;
     if (categoriaFiltro !== 'todos') lista = lista.filter(c => c.categoria === categoriaFiltro);
     if (contratoFiltro !== 'todos') {
-      // Mostra: checklists do contrato selecionado OU globais (contrato_id null)
       lista = lista.filter(c => c.contrato_id === contratoFiltro || !c.contrato_id);
     }
     if (busca) {
