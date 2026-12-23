@@ -151,7 +151,6 @@
   .empty-state p { font-size:14.5px; color:var(--text-soft);
     max-width:480px; margin:0 auto; line-height:1.6; }
 
-  /* MODAL DETALHES */
   .modal-overlay { position:fixed; inset:0; background:rgba(11,18,32,0.55);
     backdrop-filter:blur(6px); display:none; align-items:center;
     justify-content:center; z-index:200; padding:20px; overflow-y:auto; }
@@ -260,6 +259,7 @@
   <div class="nav-label">Cadastros</div>
   <nav>
     <a onclick="window.location.href='contratos.html'"><span class="icon">🏢</span> Contratos</a>
+    <a onclick="window.location.href='gestoes.html'"><span class="icon">📅</span> Gestões da CIPA</a>
   </nav>
   <div class="nav-label">Inspeções</div>
   <nav>
@@ -535,12 +535,10 @@
       ` : ''}
     `;
 
-    // Renderiza itens
     const detItens = document.getElementById('detItens');
     const respostas = Array.isArray(i.respostas) ? i.respostas : [];
 
     respostas.forEach((r, idx) => {
-      let respHtml = '';
       let tipo = 'neutral';
       let txt = '—';
 
@@ -645,7 +643,6 @@
       const d = inspecaoSelecionada;
       const contrato = contratos.find(c => c.id === d.contrato_id);
 
-      // Cabeçalho
       doc.setFillColor(13, 40, 24);
       doc.rect(0, 0, pageW, 22, 'F');
 
@@ -677,7 +674,6 @@
 
       y = 27;
 
-      // Dados
       doc.setFillColor(247, 249, 251);
       doc.rect(margin, y, contentW, 22, 'F');
       doc.setDrawColor(46, 139, 87); doc.setLineWidth(0.8);
@@ -720,7 +716,6 @@
 
       y += 26;
 
-      // Itens
       doc.setTextColor(11,18,32); doc.setFontSize(9);
       doc.setFont('helvetica','bold');
       doc.text('ITENS INSPECIONADOS', margin, y + 3);
@@ -780,7 +775,6 @@
         } else y += 0.8;
       });
 
-      // Fotos
       if (d.fotos && d.fotos.length) {
         if (y + 22 > limiteInferior) { doc.addPage(); y = 15; }
         else y += 4;
@@ -815,7 +809,6 @@
         }
       }
 
-      // Rodapé
       const totalPag = doc.internal.getNumberOfPages();
       for (let p = 1; p <= totalPag; p++) {
         doc.setPage(p);
