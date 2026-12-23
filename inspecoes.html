@@ -3,451 +3,269 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Inspeções Realizadas | CIPA Ativa</title>
+<title>Inspeções | CIPA Ativa</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-<!-- ✅ FAVICON -->
 <link rel="icon" type="image/png" sizes="32x32" href="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/icone-app.png">
 <link rel="icon" type="image/png" sizes="16x16" href="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/icone-app.png">
 <link rel="shortcut icon" href="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/icone-app.png">
 <link rel="apple-touch-icon" sizes="180x180" href="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/icone-app.png">
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.1/jspdf.plugin.autotable.min.js"></script>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
   :root {
-    --green-900: #0a1f13; --green-800: #0d2818; --green-700: #1e5f3f;
-    --green-600: #2e8b57; --green-500: #3fb878; --green-100: #e8f5ed;
-    --yellow: #ffc93c; --yellow-dark: #e8b324;
-    --bg: #f7f9fb; --bg-alt: #eef2f6; --card: #fff;
-    --text: #0b1220; --text-soft: #64748b; --text-muted: #94a3b8;
-    --border: #e5eaf0; --border-strong: #cbd5e1;
-    --danger: #e11d48; --danger-soft: #fee2e2;
-    --warning: #f59e0b; --warning-soft: #fef3c7;
-    --success: #10b981; --success-soft: #d1fae5;
-    --info: #3b82f6; --info-soft: #dbeafe;
-    --shadow-sm: 0 2px 6px rgba(15,23,42,0.05);
-    --shadow-md: 0 6px 18px rgba(15,23,42,0.08);
-    --shadow-lg: 0 16px 40px rgba(15,23,42,0.12);
-    --radius: 14px; --radius-lg: 20px;
+    --green-900:#0a1f13; --green-800:#0d2818; --green-700:#1e5f3f;
+    --green-600:#2e8b57; --green-500:#3fb878; --green-100:#e8f5ed;
+    --yellow:#ffc93c; --yellow-dark:#e8b324;
+    --bg:#f7f9fb; --bg-alt:#eef2f6; --card:#fff;
+    --text:#0b1220; --text-soft:#64748b; --text-muted:#94a3b8;
+    --border:#e5eaf0; --border-strong:#cbd5e1;
+    --danger:#e11d48; --danger-soft:#fee2e2;
+    --warning:#f59e0b; --warning-soft:#fef3c7;
+    --success:#10b981; --success-soft:#d1fae5;
+    --info:#3b82f6; --info-soft:#dbeafe;
+    --shadow-sm:0 2px 6px rgba(15,23,42,0.05);
+    --shadow-md:0 6px 18px rgba(15,23,42,0.08);
+    --radius:14px; --radius-lg:20px;
   }
-  body { background: var(--bg); color: var(--text); min-height: 100vh;
-    font-size: 14px; -webkit-font-smoothing: antialiased; display: flex;
-    overflow-x: hidden; }
+  body { background:var(--bg); color:var(--text); min-height:100vh; font-size:14px;
+    -webkit-font-smoothing:antialiased; display:flex; overflow-x:hidden; }
 
-  /* ============ LOADING SIMPLIFICADO ============ */
-  .loading-overlay { position: fixed; inset: 0;
-    background: linear-gradient(135deg, var(--green-900), var(--green-700));
-    display: flex; align-items: center; justify-content: center;
-    flex-direction: column; gap: 22px; z-index: 9999;
-    color: #fff; transition: opacity 0.4s; }
-  .loading-overlay.hidden { opacity: 0; pointer-events: none; }
+  .loading-overlay { position:fixed; inset:0;
+    background:linear-gradient(135deg,var(--green-900),var(--green-700));
+    display:flex; align-items:center; justify-content:center; flex-direction:column;
+    gap:22px; z-index:9999; color:#fff; transition:opacity .4s; }
+  .loading-overlay.hidden { opacity:0; pointer-events:none; }
+  .loading-logo { width:130px; height:130px; object-fit:contain;
+    animation:pulse-logo 1.5s ease-in-out infinite;
+    filter:drop-shadow(0 8px 30px rgba(255,201,60,0.5)); }
+  @keyframes pulse-logo { 0%,100%{transform:scale(1);opacity:1;} 50%{transform:scale(1.12);opacity:.85;} }
 
-  .loading-logo {
-    width: 130px;
-    height: 130px;
-    object-fit: contain;
-    animation: pulse-logo 1.5s ease-in-out infinite;
-    filter: drop-shadow(0 8px 30px rgba(255,201,60,0.5));
-  }
+  .sidebar { width:268px;
+    background:linear-gradient(180deg,var(--green-900) 0%,var(--green-800) 100%);
+    color:#fff; padding:24px 16px; position:fixed; height:100vh;
+    overflow-y:auto; z-index:100; display:flex; flex-direction:column; }
+  .brand { display:flex; align-items:center; justify-content:center;
+    padding:0 8px 22px; border-bottom:1px solid rgba(255,255,255,0.08);
+    margin-bottom:18px; }
+  .brand-logo { width:100%; max-width:200px; height:auto; object-fit:contain; }
+  .nav-label { font-size:10px; text-transform:uppercase; letter-spacing:1.3px;
+    color:rgba(255,255,255,0.35); padding:14px 12px 8px; font-weight:700; }
+  .sidebar nav a { display:flex; align-items:center; gap:12px; padding:11px 14px;
+    color:rgba(255,255,255,0.75); text-decoration:none; font-size:13.5px;
+    font-weight:500; border-radius:11px; margin-bottom:2px; transition:all .18s;
+    cursor:pointer; }
+  .sidebar nav a:hover { background:rgba(255,255,255,0.07); color:#fff; transform:translateX(2px); }
+  .sidebar nav a.active { background:linear-gradient(90deg,var(--green-600),var(--green-700));
+    color:#fff; box-shadow:0 6px 14px rgba(46,139,87,0.4); }
+  .sidebar nav a .icon { font-size:17px; width:20px; text-align:center; }
+  .sidebar-footer { margin-top:auto; padding-top:16px;
+    border-top:1px solid rgba(255,255,255,0.08); display:flex;
+    align-items:center; gap:10px; padding-left:8px; }
+  .avatar-sm { width:38px; height:38px; border-radius:50%;
+    background:linear-gradient(135deg,var(--green-500),var(--green-600));
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:13px; flex-shrink:0; overflow:hidden; }
+  .avatar-sm img { width:100%; height:100%; object-fit:cover; }
+  .sidebar-footer .info { flex:1; min-width:0; }
+  .sidebar-footer .info small { display:block; color:rgba(255,255,255,0.5); font-size:11px; }
+  .sidebar-footer .info strong { font-size:13px; font-weight:600; display:block;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .btn-logout { background:rgba(255,255,255,0.08); border:none; color:#fff;
+    width:34px; height:34px; border-radius:10px; cursor:pointer; font-size:14px;
+    transition:all .2s; flex-shrink:0; }
+  .btn-logout:hover { background:var(--danger); }
 
-  @keyframes pulse-logo {
-    0%, 100% {
-      transform: scale(1);
-      opacity: 1;
-      filter: drop-shadow(0 8px 30px rgba(255,201,60,0.5));
-    }
-    50% {
-      transform: scale(1.12);
-      opacity: 0.85;
-      filter: drop-shadow(0 8px 40px rgba(255,201,60,0.7));
-    }
-  }
+  .main { margin-left:268px; flex:1; padding:28px 36px 100px;
+    width:calc(100% - 268px); max-width:1600px; min-width:0; }
+  .topbar { display:flex; justify-content:space-between; align-items:flex-start;
+    margin-bottom:24px; flex-wrap:wrap; gap:16px; }
+  .topbar h2 { font-size:28px; font-weight:800; letter-spacing:-0.8px;
+    background:linear-gradient(135deg,var(--green-900),var(--green-600));
+    background-clip:text; -webkit-background-clip:text; color:transparent; }
+  .topbar h2 span { color:var(--text-soft); font-size:13.5px; font-weight:400;
+    display:block; margin-top:6px; -webkit-text-fill-color:var(--text-soft); }
+  .topbar-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .menu-toggle { display:none; width:42px; height:42px; border-radius:12px;
+    background:var(--card); border:1.5px solid var(--border);
+    align-items:center; justify-content:center; cursor:pointer; font-size:20px; }
 
-  /* SIDEBAR */
-  .sidebar { width: 268px;
-    background: linear-gradient(180deg, var(--green-900) 0%, var(--green-800) 100%);
-    color: #fff; padding: 24px 16px; position: fixed; height: 100vh;
-    overflow-y: auto; transition: transform 0.3s ease; z-index: 100;
-    display: flex; flex-direction: column; }
-  .brand { display: flex; align-items: center; justify-content: center;
-    padding: 0 8px 22px; border-bottom: 1px solid rgba(255,255,255,0.08);
-    margin-bottom: 18px; }
+  .filtros { background:#fff; border:1.5px solid var(--border);
+    border-radius:var(--radius-lg); padding:18px 22px; margin-bottom:24px;
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    box-shadow:var(--shadow-sm); }
+  .filtro-contrato-select { padding:10px 14px; border:1.5px solid var(--border);
+    border-radius:11px; font-size:13px; font-family:inherit; font-weight:600;
+    color:var(--text); background:#fff; outline:none; cursor:pointer;
+    min-width:200px; transition:all .2s; }
+  .filtro-contrato-select:focus { border-color:var(--green-600);
+    box-shadow:0 0 0 4px rgba(46,139,87,0.1); }
+  .search-box { position:relative; min-width:240px; flex:1; }
+  .search-box input { width:100%; padding:10px 14px 10px 40px;
+    border:1.5px solid var(--border); border-radius:11px;
+    font-size:13px; font-family:inherit; outline:none; transition:all .2s; background:#fff; }
+  .search-box input:focus { border-color:var(--green-600);
+    box-shadow:0 0 0 4px rgba(46,139,87,0.1); }
+  .search-box::before { content:'🔍'; position:absolute; left:14px; top:50%;
+    transform:translateY(-50%); font-size:14px; pointer-events:none; }
 
-  .brand-logo {
-    width: 100%;
-    max-width: 200px;
-    height: auto;
-    object-fit: contain;
-    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.2));
-  }
+  .inspecoes-list { display:grid; gap:14px; margin-bottom:24px; }
+  .insp-card { background:#fff; border-radius:var(--radius-lg); padding:20px;
+    box-shadow:var(--shadow-sm); border:1.5px solid var(--border);
+    transition:all .25s; cursor:pointer; position:relative; overflow:hidden; }
+  .insp-card::before { content:''; position:absolute; left:0; top:0;
+    width:5px; height:100%; background:var(--cor,var(--green-600)); }
+  .insp-card:hover { transform:translateY(-3px);
+    box-shadow:0 12px 30px rgba(15,23,42,0.1); }
+  .insp-card-header { display:flex; justify-content:space-between;
+    align-items:flex-start; gap:14px; margin-bottom:12px; }
+  .insp-card-title { font-size:15.5px; font-weight:800; margin-bottom:4px; }
+  .insp-card-meta { font-size:12px; color:var(--text-soft);
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+  .insp-card-badges { display:flex; gap:6px; flex-wrap:wrap; }
+  .badge { display:inline-flex; align-items:center; gap:4px;
+    font-size:10.5px; font-weight:700; padding:4px 10px; border-radius:12px; }
+  .badge-contrato { background:#e0f2fe; color:#0369a1; }
+  .badge-categoria { background:var(--green-100); color:var(--green-700); }
+  .badge-data { background:var(--bg-alt); color:var(--text-soft); }
+  .insp-card-pct { text-align:right; flex-shrink:0; }
+  .insp-card-pct .num { font-size:26px; font-weight:800; line-height:1; }
+  .insp-card-pct .lbl { font-size:10px; font-weight:700;
+    text-transform:uppercase; color:var(--text-soft); letter-spacing:0.4px;
+    margin-top:4px; }
+  .insp-card-pct.ok .num { color:#047857; }
+  .insp-card-pct.warn .num { color:#b45309; }
+  .insp-card-pct.bad .num { color:#991b1b; }
+  .insp-card-stats { display:flex; gap:16px; padding-top:12px;
+    border-top:1px solid var(--border); font-size:12px; }
+  .insp-stat { display:flex; align-items:center; gap:6px;
+    color:var(--text-soft); font-weight:600; }
+  .insp-stat strong { color:var(--text); font-weight:800; }
 
-  .nav-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.3px;
-    color: rgba(255,255,255,0.35); padding: 14px 12px 8px; font-weight: 700; }
-  .sidebar nav a { display: flex; align-items: center; gap: 12px;
-    padding: 11px 14px; color: rgba(255,255,255,0.75);
-    text-decoration: none; font-size: 13.5px; font-weight: 500;
-    border-radius: 11px; margin-bottom: 2px;
-    transition: all 0.18s ease; cursor: pointer; }
-  .sidebar nav a:hover { background: rgba(255,255,255,0.07); color: #fff;
-    transform: translateX(2px); }
-  .sidebar nav a.active { background: linear-gradient(90deg, var(--green-600), var(--green-700));
-    color: #fff; box-shadow: 0 6px 14px rgba(46,139,87,0.4); }
-  .sidebar nav a .icon { font-size: 17px; width: 20px; text-align: center; }
-  .sidebar-footer { margin-top: auto; padding-top: 16px;
-    border-top: 1px solid rgba(255,255,255,0.08); display: flex;
-    align-items: center; gap: 10px; padding-left: 8px; }
-  .avatar-sm { width: 38px; height: 38px; border-radius: 50%;
-    background: linear-gradient(135deg, var(--green-500), var(--green-600));
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 700; font-size: 13px; flex-shrink: 0;
-    overflow: hidden; }
-  .avatar-sm img { width: 100%; height: 100%; object-fit: cover; }
+  .empty-state { background:linear-gradient(135deg,#fff,#fbfdff);
+    border:2px dashed var(--border-strong); border-radius:var(--radius-lg);
+    padding:80px 40px; text-align:center; margin-bottom:24px; }
+  .empty-state .empty-icon { width:120px; height:120px; margin:0 auto 28px;
+    background:linear-gradient(135deg,var(--green-100),#d1fae5); border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-size:60px; }
+  .empty-state h3 { font-size:24px; font-weight:800; margin-bottom:12px; }
+  .empty-state p { font-size:14.5px; color:var(--text-soft);
+    max-width:480px; margin:0 auto; line-height:1.6; }
 
-  .sidebar-footer .info { flex: 1; min-width: 0; }
-  .sidebar-footer .info small { display: block;
-    color: rgba(255,255,255,0.5); font-size: 11px; }
-  .sidebar-footer .info strong { font-size: 13px; font-weight: 600;
-    display: block; overflow: hidden; text-overflow: ellipsis;
-    white-space: nowrap; }
-  .btn-logout { background: rgba(255,255,255,0.08); border: none;
-    color: #fff; width: 34px; height: 34px; border-radius: 10px;
-    cursor: pointer; font-size: 14px; transition: all 0.2s;
-    flex-shrink: 0; }
-  .btn-logout:hover { background: var(--danger); }
+  /* MODAL DETALHES */
+  .modal-overlay { position:fixed; inset:0; background:rgba(11,18,32,0.55);
+    backdrop-filter:blur(6px); display:none; align-items:center;
+    justify-content:center; z-index:200; padding:20px; overflow-y:auto; }
+  .modal-overlay.open { display:flex; }
+  .modal { background:#fff; border-radius:22px; width:100%; max-width:820px;
+    box-shadow:0 30px 80px rgba(11,18,32,0.35);
+    animation:slideUp .35s cubic-bezier(0.4,0,0.2,1);
+    max-height:92vh; overflow-y:auto; }
+  @keyframes slideUp { from{opacity:0;transform:translateY(30px) scale(0.98);}
+    to{opacity:1;transform:translateY(0) scale(1);} }
+  .modal-header { padding:24px 28px; border-bottom:1.5px solid var(--border);
+    display:flex; justify-content:space-between; align-items:center;
+    position:sticky; top:0; background:#fff; z-index:2; border-radius:22px 22px 0 0; }
+  .modal-header h3 { font-size:19px; font-weight:800; }
+  .close-btn { width:38px; height:38px; border-radius:50%; border:none;
+    background:var(--bg-alt); cursor:pointer; font-size:18px; color:var(--text-soft);
+    display:flex; align-items:center; justify-content:center; transition:all .2s; }
+  .close-btn:hover { background:var(--danger-soft); color:var(--danger); transform:rotate(90deg); }
+  .modal-body { padding:28px; }
+  .modal-footer { padding:20px 28px; border-top:1.5px solid var(--border);
+    display:flex; justify-content:flex-end; gap:10px;
+    background:linear-gradient(180deg,#fafbfc,#f5f7fa); border-radius:0 0 22px 22px;
+    position:sticky; bottom:0; }
 
-  /* MAIN */
-  .main { margin-left: 268px; flex: 1; padding: 28px 36px 100px;
-    width: calc(100% - 268px); max-width: 1600px; min-width: 0; }
-  .topbar { display: flex; justify-content: space-between;
-    align-items: flex-start; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
-  .topbar h2 { font-size: 28px; font-weight: 800; letter-spacing: -0.8px;
-    background: linear-gradient(135deg, var(--green-900), var(--green-600));
-    background-clip: text; -webkit-background-clip: text; color: transparent; }
-  .topbar h2 span { color: var(--text-soft); font-size: 13.5px;
-    font-weight: 400; display: block; margin-top: 6px; background: none;
-    -webkit-text-fill-color: var(--text-soft); }
-  .topbar-actions { display: flex; align-items: center; gap: 10px;
-    flex-wrap: wrap; }
-  .menu-toggle { display: none; width: 42px; height: 42px;
-    border-radius: 12px; background: var(--card);
-    border: 1.5px solid var(--border); align-items: center;
-    justify-content: center; cursor: pointer; font-size: 20px; }
+  .det-info-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px,1fr));
+    gap:12px; margin-bottom:22px; }
+  .det-info { padding:12px 14px; border-radius:11px; background:var(--bg);
+    border:1.5px solid var(--border); }
+  .det-info .lbl { font-size:10px; font-weight:700;
+    text-transform:uppercase; color:var(--text-soft);
+    letter-spacing:0.4px; margin-bottom:4px; }
+  .det-info .val { font-size:13px; font-weight:800; color:var(--text); }
 
-  /* BOTÕES */
-  .btn { padding: 11px 20px; border-radius: 11px; border: none;
-    font-weight: 600; font-size: 13px; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 8px;
-    transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
-    font-family: inherit; white-space: nowrap; }
-  .btn-primary { background: linear-gradient(135deg, var(--green-600), var(--green-700));
-    color: #fff; box-shadow: 0 4px 14px rgba(46,139,87,0.3); }
-  .btn-primary:hover { transform: translateY(-2px);
-    box-shadow: 0 10px 24px rgba(46,139,87,0.45); }
-  .btn-gold { background: linear-gradient(135deg, var(--yellow), var(--yellow-dark));
-    color: var(--green-900); box-shadow: 0 4px 14px rgba(255,201,60,0.4);
-    font-weight: 700; }
-  .btn-gold:hover { transform: translateY(-2px);
-    box-shadow: 0 10px 24px rgba(255,201,60,0.55); }
-  .btn-secondary { background: #fff; color: var(--text);
-    border: 1.5px solid var(--border); }
-  .btn-secondary:hover { background: var(--bg-alt);
-    border-color: var(--border-strong); transform: translateY(-1px); }
+  .det-item { padding:14px; border-radius:11px; background:var(--bg);
+    border:1.5px solid var(--border); margin-bottom:10px; }
+  .det-item-head { display:flex; justify-content:space-between;
+    align-items:flex-start; gap:12px; margin-bottom:8px; }
+  .det-item-pergunta { font-size:13.5px; font-weight:700; flex:1; line-height:1.4; }
+  .det-item-resp { padding:3px 10px; border-radius:12px; font-size:10.5px;
+    font-weight:800; flex-shrink:0; white-space:nowrap; }
+  .det-item-resp.ok { background:var(--success-soft); color:#047857; }
+  .det-item-resp.bad { background:var(--danger-soft); color:#991b1b; }
+  .det-item-resp.neutral { background:var(--bg-alt); color:var(--text-soft); }
+  .det-item-resp.texto { background:var(--info-soft); color:#1d4ed8; }
+  .det-item-texto { font-size:12.5px; padding:10px 12px; border-radius:9px;
+    background:var(--info-soft); color:#1e3a8a; line-height:1.5;
+    border-left:3px solid var(--info); margin-top:8px; white-space:pre-wrap; }
 
-  /* STATS */
-  .stats-grid { display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 16px; margin-bottom: 24px; }
-  .stat-card { background: #fff; padding: 20px;
-    border-radius: var(--radius); box-shadow: var(--shadow-sm);
-    border: 1.5px solid var(--border); position: relative;
-    overflow: hidden; }
-  .stat-card::before { content: ''; position: absolute;
-    top: 0; left: 0; width: 4px; height: 100%;
-    background: var(--green-600); }
-  .stat-card.ok::before { background: var(--success); }
-  .stat-card.warn::before { background: var(--warning); }
-  .stat-card.danger::before { background: var(--danger); }
-  .stat-card.info::before { background: var(--info); }
-  .stat-label { font-size: 12px; color: var(--text-soft);
-    font-weight: 600; text-transform: uppercase;
-    letter-spacing: 0.5px; margin-bottom: 8px; }
-  .stat-value { font-size: 28px; font-weight: 800;
-    letter-spacing: -1px; line-height: 1; }
-  .stat-card.ok .stat-value { color: #047857; }
-  .stat-card.warn .stat-value { color: #92400e; }
-  .stat-card.danger .stat-value { color: #991b1b; }
-  .stat-card.info .stat-value { color: #1e40af; }
+  .det-fotos { display:grid; grid-template-columns:repeat(auto-fill, minmax(120px,1fr));
+    gap:10px; margin-top:16px; }
+  .det-foto { aspect-ratio:1; border-radius:10px; overflow:hidden;
+    border:2px solid var(--border); background:var(--bg); }
+  .det-foto img { width:100%; height:100%; object-fit:cover; display:block; }
 
-  /* FILTROS */
-  .filtros { background: #fff; border: 1.5px solid var(--border);
-    border-radius: var(--radius-lg); padding: 18px 22px;
-    margin-bottom: 24px; display: flex; align-items: center;
-    gap: 14px; flex-wrap: wrap; box-shadow: var(--shadow-sm); }
-  .search-box { position: relative; flex: 1; min-width: 220px; }
-  .search-box input { width: 100%; padding: 10px 14px 10px 40px;
-    border: 1.5px solid var(--border); border-radius: 11px;
-    font-size: 13px; font-family: inherit; outline: none;
-    transition: all 0.2s; }
-  .search-box input:focus { border-color: var(--green-600);
-    box-shadow: 0 0 0 4px rgba(46,139,87,0.1); }
-  .search-box::before { content: '🔍'; position: absolute;
-    left: 14px; top: 50%; transform: translateY(-50%);
-    font-size: 14px; pointer-events: none; }
-  .filtros select { padding: 10px 14px; border: 1.5px solid var(--border);
-    border-radius: 11px; font-size: 13px; font-family: inherit;
-    font-weight: 600; background: #fff; cursor: pointer;
-    outline: none; transition: all 0.2s; }
-  .filtros select:focus { border-color: var(--green-600); }
+  .btn { padding:11px 20px; border-radius:11px; border:none; font-weight:600;
+    font-size:13px; cursor:pointer; display:inline-flex; align-items:center;
+    gap:8px; transition:all .22s; font-family:inherit; white-space:nowrap; }
+  .btn-primary { background:linear-gradient(135deg,var(--green-600),var(--green-700));
+    color:#fff; box-shadow:0 4px 14px rgba(46,139,87,0.3); }
+  .btn-primary:hover { transform:translateY(-2px); }
+  .btn-gold { background:linear-gradient(135deg,var(--yellow),var(--yellow-dark));
+    color:var(--green-900); font-weight:700; }
+  .btn-gold:hover { transform:translateY(-2px); }
+  .btn-secondary { background:#fff; color:var(--text); border:1.5px solid var(--border); }
+  .btn-secondary:hover { background:var(--bg-alt); }
+  .btn-danger { background:rgba(225,29,72,0.08); color:var(--danger);
+    border:1.5px solid rgba(225,29,72,0.2); }
+  .btn-danger:hover { background:var(--danger); color:#fff; }
 
-  /* TABELA */
-  .table-wrap { background: #fff; border-radius: var(--radius-lg);
-    border: 1.5px solid var(--border); box-shadow: var(--shadow-sm);
-    overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-  th { text-align: left; padding: 14px 16px; color: var(--text-soft);
-    font-weight: 700; font-size: 11px; text-transform: uppercase;
-    letter-spacing: 0.6px; border-bottom: 1.5px solid var(--border);
-    background: var(--bg); }
-  td { padding: 16px; border-bottom: 1px solid var(--border);
-    font-weight: 500; vertical-align: middle; }
-  tr:last-child td { border-bottom: none; }
-  tr:hover td { background: var(--bg); }
-  .row-actions { display: flex; gap: 6px; justify-content: flex-end; }
-  .icon-btn { width: 34px; height: 34px; border-radius: 10px;
-    border: 1.5px solid var(--border); background: #fff;
-    cursor: pointer; font-size: 15px; display: flex;
-    align-items: center; justify-content: center;
-    transition: all 0.2s; }
-  .icon-btn:hover { background: var(--bg-alt);
-    border-color: var(--border-strong); transform: translateY(-2px); }
-  .icon-btn.pdf:hover { background: var(--danger-soft);
-    border-color: var(--danger); }
-  .icon-btn.delete { color: var(--danger);
-    border-color: rgba(225,29,72,0.3); }
-  .icon-btn.delete:hover { background: var(--danger); color: #fff; }
+  .toast { position:fixed; bottom:30px; left:50%;
+    transform:translateX(-50%) translateY(120px); background:var(--green-900);
+    color:#fff; padding:15px 26px; border-radius:14px; font-size:13.5px;
+    font-weight:600; box-shadow:0 20px 50px rgba(11,18,32,0.35); z-index:400;
+    transition:transform .35s; max-width:90vw; }
+  .toast.show { transform:translateX(-50%) translateY(0); }
+  .toast.error { background:var(--danger); }
 
-  .badge { font-size: 11px; padding: 5px 11px; border-radius: 20px;
-    font-weight: 700; display: inline-block; text-transform: uppercase;
-    letter-spacing: 0.3px; }
-  .badge.ok { background: var(--success-soft); color: #047857; }
-  .badge.nok { background: var(--danger-soft); color: #991b1b; }
-  .badge.parcial { background: var(--warning-soft); color: #92400e; }
-
-  .progress-mini { display: flex; align-items: center; gap: 8px;
-    min-width: 120px; }
-  .progress-mini-bar { width: 60px; height: 6px;
-    background: var(--bg-alt); border-radius: 20px; overflow: hidden; }
-  .progress-mini-fill { height: 100%; border-radius: 20px;
-    transition: width 0.3s; }
-  .progress-mini-fill.ok { background: linear-gradient(90deg, var(--green-500), var(--green-700)); }
-  .progress-mini-fill.parcial { background: linear-gradient(90deg, var(--yellow), var(--warning)); }
-  .progress-mini-fill.nok { background: linear-gradient(90deg, #f87171, var(--danger)); }
-
-  /* EMPTY */
-  .empty-state { text-align: center; padding: 80px 30px; }
-  .empty-state .icon { font-size: 70px; margin-bottom: 20px; opacity: 0.4; }
-  .empty-state h3 { font-size: 22px; font-weight: 800;
-    margin-bottom: 10px; }
-  .empty-state p { font-size: 14px; color: var(--text-soft);
-    max-width: 460px; margin: 0 auto 24px; line-height: 1.6; }
-
-  /* MODAL */
-  .modal-overlay { position: fixed; inset: 0;
-    background: rgba(11,18,32,0.55); backdrop-filter: blur(6px);
-    display: none; align-items: center; justify-content: center;
-    z-index: 200; padding: 20px; overflow-y: auto; }
-  .modal-overlay.open { display: flex; }
-  .modal { background: #fff; border-radius: 22px; width: 100%;
-    max-width: 780px; box-shadow: 0 30px 80px rgba(11,18,32,0.35);
-    max-height: 92vh; overflow-y: auto;
-    animation: slideUp 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
-  @keyframes slideUp { from { opacity: 0;
-    transform: translateY(30px) scale(0.98); }
-    to { opacity: 1; transform: translateY(0) scale(1); } }
-  .modal-header { padding: 24px 28px;
-    border-bottom: 1.5px solid var(--border); display: flex;
-    justify-content: space-between; align-items: center;
-    position: sticky; top: 0; background: #fff; z-index: 2;
-    border-radius: 22px 22px 0 0; }
-  .modal-header h3 { font-size: 19px; font-weight: 800;
-    display: flex; align-items: center; gap: 10px; }
-  .close-btn { width: 38px; height: 38px; border-radius: 50%;
-    border: none; background: var(--bg-alt); cursor: pointer;
-    font-size: 18px; color: var(--text-soft); display: flex;
-    align-items: center; justify-content: center;
-    transition: all 0.2s; }
-  .close-btn:hover { background: var(--danger-soft);
-    color: var(--danger); transform: rotate(90deg); }
-  .modal-body { padding: 24px 28px; }
-  .info-line { display: flex; gap: 12px; padding: 10px 0;
-    border-bottom: 1px solid var(--border); font-size: 13.5px; }
-  .info-line:last-child { border-bottom: none; }
-  .info-line strong { min-width: 150px; color: var(--text-soft);
-    font-weight: 700; font-size: 12px; text-transform: uppercase;
-    letter-spacing: 0.3px; padding-top: 2px; }
-  .resp-item { display: flex; gap: 12px; padding: 14px 0;
-    border-bottom: 1px solid var(--border); align-items: flex-start; }
-  .resp-item:last-child { border-bottom: none; }
-  .resp-status { width: 30px; height: 30px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 14px; flex-shrink: 0; color: #fff; font-weight: 700; }
-  .resp-status.ok { background: var(--success); }
-  .resp-status.nok { background: var(--danger); }
-  .resp-status.na { background: var(--text-muted); }
-  .resp-status.texto { background: var(--info); }
-  .resp-info { flex: 1; min-width: 0; }
-  .resp-info strong { display: block; font-size: 13.5px;
-    margin-bottom: 4px; font-weight: 700; }
-  .resp-info small { color: var(--text-soft); font-size: 12px;
-    display: block; }
-  .resp-info .obs { margin-top: 8px; padding: 8px 12px;
-    background: var(--bg); border-radius: 8px; font-size: 12.5px;
-    color: var(--text-soft); line-height: 1.5;
-    border-left: 3px solid var(--yellow); }
-  .resp-texto {
-    margin-top: 10px;
-    padding: 12px 16px;
-    background: #eff6ff;
-    border-left: 4px solid var(--info);
-    border-radius: 8px;
-    font-size: 13px;
-    line-height: 1.6;
-    color: var(--text);
-    white-space: pre-wrap;
-    word-wrap: break-word;
-    font-weight: 500;
-  }
-
-  .modal-footer { padding: 20px 28px;
-    border-top: 1.5px solid var(--border); display: flex;
-    justify-content: flex-end; gap: 10px;
-    background: linear-gradient(180deg, #fafbfc, #f5f7fa);
-    border-radius: 0 0 22px 22px; position: sticky; bottom: 0; }
-
-  /* FOTOS NO MODAL */
-  .fotos-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 10px;
-    margin-bottom: 20px;
-  }
-  .foto-modal {
-    display: block;
-    border-radius: 10px;
-    overflow: hidden;
-    aspect-ratio: 1;
-    background: var(--bg);
-    cursor: pointer;
-    transition: all 0.2s;
-    padding: 0;
-    border: 2px solid var(--border);
-  }
-  .foto-modal:hover {
-    border-color: var(--green-600);
-    transform: scale(1.03);
-    box-shadow: var(--shadow-md);
-  }
-  .foto-modal img {
-    width: 100%; height: 100%; object-fit: cover; display: block;
-  }
-
-  /* LIGHTBOX */
-  .foto-lightbox {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.92);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 9999;
-    padding: 20px;
-    cursor: pointer;
-  }
-  .foto-lightbox.open { display: flex; }
-  .foto-lightbox img {
-    max-width: 95%;
-    max-height: 95%;
-    border-radius: 8px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
-  }
-  .foto-lightbox-close {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: #fff;
-    border: none;
-    font-size: 20px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    transition: all 0.2s;
-  }
-  .foto-lightbox-close:hover {
-    transform: scale(1.1) rotate(90deg);
-    background: var(--danger);
-    color: #fff;
-  }
-
-  /* TOAST */
-  .toast { position: fixed; bottom: 30px; left: 50%;
-    transform: translateX(-50%) translateY(120px);
-    background: var(--green-900); color: #fff;
-    padding: 15px 26px; border-radius: 14px;
-    font-size: 13.5px; font-weight: 600;
-    box-shadow: 0 20px 50px rgba(11,18,32,0.35);
-    z-index: 10000; transition: transform 0.35s;
-    max-width: 90vw; display: flex; align-items: center; gap: 10px; }
-  .toast.show { transform: translateX(-50%) translateY(0); }
-  .toast.error { background: var(--danger); }
-  .toast.success { background: var(--success); }
-
-  @media (max-width: 768px) {
-    .sidebar { transform: translateX(-100%); }
-    .sidebar.open { transform: translateX(0); }
-    .main { margin-left: 0; width: 100%; padding: 20px 16px 100px; }
-    .topbar h2 { font-size: 22px; }
-    .info-line { flex-direction: column; gap: 4px; }
-    .info-line strong { min-width: unset; }
-    .menu-toggle { display: flex; }
-    .brand-logo { max-width: 160px; }
+  @media (max-width:768px) {
+    .sidebar { transform:translateX(-100%); }
+    .sidebar.open { transform:translateX(0); }
+    .main { margin-left:0; width:100%; padding:20px 16px 100px; }
+    .topbar h2 { font-size:22px; }
+    .menu-toggle { display:flex; }
+    .brand-logo { max-width:160px; }
   }
 </style>
 </head>
 <body>
 
-<!-- ============ LOADING SIMPLIFICADO ============ -->
 <div class="loading-overlay" id="loadingOverlay">
   <img src="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/icone-app.png"
        alt="CIPA Ativa" class="loading-logo">
-  <p style="font-weight:600;">Carregando inspeções...</p>
+  <p style="font-weight:600; font-size:14px;">Carregando inspeções...</p>
 </div>
 
-<!-- ============ SIDEBAR ============ -->
 <aside class="sidebar" id="sidebar">
   <div class="brand">
     <img src="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/logo-cipa-ativa.png"
          alt="CIPA Ativa" class="brand-logo">
   </div>
-
   <div class="nav-label">Painel</div>
   <nav>
     <a onclick="window.location.href='dashboard.html'"><span class="icon">📊</span> Dashboard</a>
     <a onclick="window.location.href='membros.html'"><span class="icon">👥</span> Membros da CIPA</a>
   </nav>
-
+  <div class="nav-label">Cadastros</div>
+  <nav>
+    <a onclick="window.location.href='contratos.html'"><span class="icon">🏢</span> Contratos</a>
+  </nav>
   <div class="nav-label">Inspeções</div>
   <nav>
     <a class="active"><span class="icon">🔍</span> Ver Inspeções</a>
     <a onclick="window.location.href='checklists.html'"><span class="icon">📋</span> Checklists</a>
   </nav>
-
   <div class="sidebar-footer">
     <div class="avatar-sm" id="userAvatar">?</div>
     <div class="info">
@@ -460,82 +278,29 @@
 
 <main class="main">
   <div class="topbar">
-    <h2>Inspeções Realizadas
-      <span>Consulte, filtre e exporte as respostas dos cipeiros</span>
+    <h2>Inspeções
+      <span>Visualize e baixe o PDF de todas as inspeções realizadas</span>
     </h2>
     <div class="topbar-actions">
-      <button class="btn btn-secondary" onclick="carregarInspecoes()">🔄 Atualizar</button>
-      <button class="btn btn-secondary" onclick="exportarCSV()">📊 CSV</button>
-      <button class="btn btn-gold" onclick="exportarRelatorioPDF()">📄 Relatório PDF</button>
       <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
     </div>
   </div>
 
-  <div class="stats-grid" id="statsGrid">
-    <div class="stat-card info">
-      <div class="stat-label">Total de Inspeções</div>
-      <div class="stat-value" id="statTotal">0</div>
-    </div>
-    <div class="stat-card ok">
-      <div class="stat-label">Conformidade Média</div>
-      <div class="stat-value" id="statMedia">0%</div>
-    </div>
-    <div class="stat-card warn">
-      <div class="stat-label">Inspeções este Mês</div>
-      <div class="stat-value" id="statMes">0</div>
-    </div>
-    <div class="stat-card danger">
-      <div class="stat-label">Não Conformes (Total)</div>
-      <div class="stat-value" id="statNaoConformes">0</div>
-    </div>
-  </div>
-
   <div class="filtros">
+    <select class="filtro-contrato-select" id="filtroContrato" onchange="renderizar()">
+      <option value="todos">🏢 Todos os contratos</option>
+    </select>
     <div class="search-box">
-      <input type="text" id="busca" placeholder="Buscar por cipeiro, checklist ou local..." oninput="renderizar()">
+      <input type="text" id="busca" placeholder="Buscar por cipeiro, local, checklist..." oninput="renderizar()">
     </div>
-    <select id="filtroChecklist" onchange="renderizar()">
-      <option value="">Todos os checklists</option>
-    </select>
-    <select id="filtroCipeiro" onchange="renderizar()">
-      <option value="">Todos os cipeiros</option>
-    </select>
-    <select id="filtroPeriodo" onchange="renderizar()">
-      <option value="todos">Todo período</option>
-      <option value="7">Últimos 7 dias</option>
-      <option value="30">Últimos 30 dias</option>
-      <option value="90">Últimos 90 dias</option>
-      <option value="365">Último ano</option>
-    </select>
-    <select id="filtroResultado" onchange="renderizar()">
-      <option value="">Todos os resultados</option>
-      <option value="ok">✅ Alta conformidade (≥90%)</option>
-      <option value="parcial">⚠️ Média (70-89%)</option>
-      <option value="nok">❌ Baixa (&lt;70%)</option>
-    </select>
   </div>
 
-  <div class="table-wrap" id="tableWrap" style="display:none;">
-    <table>
-      <thead>
-        <tr>
-          <th>Data</th>
-          <th>Cipeiro</th>
-          <th>Checklist</th>
-          <th>Local Inspecionado</th>
-          <th>Conformidade</th>
-          <th>Resultado</th>
-          <th style="text-align:right;">Ações</th>
-        </tr>
-      </thead>
-      <tbody id="tbodyInspecoes"></tbody>
-    </table>
-  </div>
+  <div class="inspecoes-list" id="inspecoesList"></div>
 
-  <div class="empty-state" id="emptyState">
-    <div class="icon">📭</div>
-    <h3>Nenhuma inspeção realizada ainda</h3>
-    <p>Quando os cipeiros responderem os checklists no link <strong>checklistsCIPEIROS.html</strong>, as respostas aparecerão aqui automaticamente.</p>
+  <div class="empty-state" id="emptyState" style="display:none;">
+    <div class="empty-icon">📭</div>
+    <h3>Nenhuma inspeção encontrada</h3>
+    <p>As inspeções enviadas pelos cipeiros aparecerão aqui automaticamente.</p>
   </div>
 </main>
 
@@ -543,21 +308,20 @@
 <div class="modal-overlay" id="modalDetalhes">
   <div class="modal">
     <div class="modal-header">
-      <h3>🔍 Detalhes da Inspeção</h3>
+      <h3 id="modalDetTitle">Detalhes da Inspeção</h3>
       <button class="close-btn" onclick="fecharModal()">✕</button>
     </div>
-    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-body" id="modalDetBody"></div>
     <div class="modal-footer">
       <button class="btn btn-secondary" onclick="fecharModal()">Fechar</button>
-      <button class="btn btn-gold" id="btnExportarAtual" onclick="exportarPDFIndividual()">📄 Baixar PDF</button>
+      <button class="btn btn-gold" id="btnBaixarPDFDet" onclick="baixarPDFDetalhes()">
+        📄 Baixar PDF
+      </button>
+      <button class="btn btn-danger" id="btnExcluirDet" onclick="excluirInspecao()">
+        🗑️ Excluir
+      </button>
     </div>
   </div>
-</div>
-
-<!-- LIGHTBOX DE FOTOS -->
-<div class="foto-lightbox" id="fotoLightbox" onclick="fecharLightbox()">
-  <button class="foto-lightbox-close" onclick="event.stopPropagation(); fecharLightbox()">✕</button>
-  <img id="fotoLightboxImg" src="" alt="Foto ampliada" onclick="event.stopPropagation()">
 </div>
 
 <div class="toast" id="toast"></div>
@@ -572,10 +336,10 @@
 <script>
   let usuario = null;
   let inspecoes = [];
+  let contratos = [];
   let inspecaoSelecionada = null;
-  let listaFiltrada = [];
 
-  const log = (...args) => console.log('🔎 [INSPEÇÕES]', ...args);
+  const log = (...a) => console.log('🔍 [INSPECOES]', ...a);
 
   let toastTimer;
   function mostrarToast(msg, erro = false) {
@@ -588,383 +352,219 @@
   }
 
   function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
-
-  function escaparHtml(str) {
-    if (str === null || str === undefined) return '';
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+  function escaparHtml(s) {
+    if (s == null) return '';
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function iniciais(nome) {
+    return (nome || '').split(' ').filter(Boolean).slice(0,2)
+      .map(n => n[0].toUpperCase()).join('');
   }
 
-  function formatarData(iso) {
-    if (!iso) return '—';
-    const d = new Date(iso);
-    return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', {
-      hour: '2-digit', minute: '2-digit'
-    });
-  }
-
-  function classeConformidade(pct) {
-    if (pct >= 90) return 'ok';
-    if (pct >= 70) return 'parcial';
-    return 'nok';
-  }
-
-  function limparTextoParaPDF(txt) {
-    if (!txt) return '';
-    return String(txt)
-      .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
-      .replace(/[\u{2600}-\u{27BF}]/gu, '')
-      .replace(/[\u{1F000}-\u{1F2FF}]/gu, '')
-      .replace(/[\u{FE00}-\u{FE0F}]/gu, '')
-      .trim();
-  }
-
-  // ✅ NOVO — Carrega imagem e retorna proporção real (largura/altura)
-  async function obterProporcaoImagem(base64) {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.onload = () => resolve(img.naturalWidth / img.naturalHeight);
-      img.onerror = reject;
-      img.src = base64;
-    });
-  }
-
-  // ============ LIGHTBOX ============
-  function abrirLightbox(url) {
-    document.getElementById('fotoLightboxImg').src = url;
-    document.getElementById('fotoLightbox').classList.add('open');
-  }
-
-  function fecharLightbox() {
-    document.getElementById('fotoLightbox').classList.remove('open');
-  }
-
-  // ============ CONVERTER IMAGEM PARA BASE64 ============
-  async function urlParaBase64(url) {
-    try {
-      const response = await fetch(url, { mode: 'cors' });
-      if (!response.ok) {
-        log(`⚠️ Erro HTTP ${response.status} ao carregar:`, url);
-        if (response.status === 403) {
-          log('❌ 403 Forbidden — bucket provavelmente PRIVADO. Torne público no Supabase Storage.');
-        }
-        return null;
-      }
-      const blob = await response.blob();
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      });
-    } catch (err) {
-      log('❌ Erro ao carregar imagem (CORS?):', url, err.message);
-      return null;
-    }
-  }
-
-  // ============ LOGIN ============
   async function verificarLogin() {
     const { data: { session } } = await db.auth.getSession();
     if (!session) { window.location.href = 'index.html'; return false; }
-    usuario = {
-      id: session.user.id,
-      email: session.user.email,
-      nome: (session.user.email || 'user').split('@')[0]
-    };
+    usuario = { id: session.user.id, email: session.user.email,
+      nome: (session.user.email || 'user').split('@')[0] };
     return true;
   }
-
   function aplicarUsuario() {
     if (!usuario) return;
-    const iniciais = usuario.nome.split(/[\s._-]+/).filter(Boolean).slice(0, 2)
-      .map(n => n[0].toUpperCase()).join('');
-
-    const avatarEl = document.getElementById('userAvatar');
-    if (iniciais) {
-      avatarEl.textContent = iniciais;
-    } else {
-      avatarEl.innerHTML = `<img src="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/icone-app.png" style="width:70%;height:70%;object-fit:contain;">`;
-    }
-
+    const ini = iniciais(usuario.nome);
+    const el = document.getElementById('userAvatar');
+    if (ini) el.textContent = ini;
+    else el.innerHTML = `<img src="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/icone-app.png" style="width:70%;height:70%;object-fit:contain;">`;
     document.getElementById('userName').textContent =
       usuario.nome.charAt(0).toUpperCase() + usuario.nome.slice(1);
     document.getElementById('userRole').textContent = '🔑 SESMT';
   }
-
   async function fazerLogout() {
-    if (!confirm('Deseja sair?')) return;
+    if (!confirm('Deseja sair do sistema?')) return;
     await db.auth.signOut();
     sessionStorage.removeItem('cipa_user');
     window.location.href = 'index.html';
   }
 
-  // ============ CARREGAR ============
+  async function carregarContratos() {
+    const { data } = await db.from('contratos').select('*')
+      .eq('ativo', true).order('nome');
+    contratos = data || [];
+    const sel = document.getElementById('filtroContrato');
+    sel.innerHTML = '<option value="todos">🏢 Todos os contratos</option>' +
+      contratos.map(c => `<option value="${c.id}">${escaparHtml(c.nome)}${c.codigo ? ' ('+escaparHtml(c.codigo)+')' : ''}</option>`).join('');
+  }
+
   async function carregarInspecoes() {
     log('Carregando inspeções...');
     const { data, error } = await db.from('inspecoes').select('*')
       .order('created_at', { ascending: false });
-
-    if (error) {
-      log('Erro:', error);
-      mostrarToast('❌ ' + error.message, true);
-      return;
-    }
+    if (error) { log('Erro:', error); mostrarToast('❌ ' + error.message, true); return; }
     inspecoes = data || [];
-    log('Total:', inspecoes.length);
-    atualizarEstatisticas();
-    atualizarFiltros();
+    log('Total inspeções:', inspecoes.length);
     renderizar();
   }
 
-  function atualizarEstatisticas() {
-    const total = inspecoes.length;
-    document.getElementById('statTotal').textContent = total;
-
-    if (total === 0) {
-      document.getElementById('statMedia').textContent = '0%';
-      document.getElementById('statMes').textContent = '0';
-      document.getElementById('statNaoConformes').textContent = '0';
-      return;
-    }
-
-    const soma = inspecoes.reduce((acc, i) => acc + (parseFloat(i.percentual_conformidade) || 0), 0);
-    document.getElementById('statMedia').textContent = (soma / total).toFixed(1) + '%';
-
-    const agora = new Date();
-    const mesAtual = inspecoes.filter(i => {
-      const d = new Date(i.created_at);
-      return d.getMonth() === agora.getMonth() && d.getFullYear() === agora.getFullYear();
-    }).length;
-    document.getElementById('statMes').textContent = mesAtual;
-
-    const totalNC = inspecoes.reduce((acc, i) => acc + (parseInt(i.total_nao_conformes) || 0), 0);
-    document.getElementById('statNaoConformes').textContent = totalNC;
-  }
-
-  function atualizarFiltros() {
-    const selChecklist = document.getElementById('filtroChecklist');
-    const selCipeiro = document.getElementById('filtroCipeiro');
-
-    const titulos = [...new Set(inspecoes.map(i => i.checklist_titulo).filter(Boolean))].sort();
-    const nomes = [...new Set(inspecoes.map(i => i.cipeiro_nome).filter(Boolean))].sort();
-
-    selChecklist.innerHTML = '<option value="">Todos os checklists</option>';
-    titulos.forEach(t => {
-      const opt = document.createElement('option');
-      opt.value = t; opt.textContent = t;
-      selChecklist.appendChild(opt);
-    });
-
-    selCipeiro.innerHTML = '<option value="">Todos os cipeiros</option>';
-    nomes.forEach(n => {
-      const opt = document.createElement('option');
-      opt.value = n; opt.textContent = n;
-      selCipeiro.appendChild(opt);
-    });
-  }
-
-  // ============ RENDERIZAR ============
   function renderizar() {
     const busca = (document.getElementById('busca').value || '').toLowerCase().trim();
-    const filtroChk = document.getElementById('filtroChecklist').value;
-    const filtroCip = document.getElementById('filtroCipeiro').value;
-    const filtroPer = document.getElementById('filtroPeriodo').value;
-    const filtroRes = document.getElementById('filtroResultado').value;
+    const cf = document.getElementById('filtroContrato').value;
+    const list = document.getElementById('inspecoesList');
+    const empty = document.getElementById('emptyState');
 
-    let lista = [...inspecoes];
-
+    let lista = inspecoes;
+    if (cf !== 'todos') lista = lista.filter(i => i.contrato_id === cf);
     if (busca) {
       lista = lista.filter(i =>
         (i.cipeiro_nome || '').toLowerCase().includes(busca) ||
+        (i.local_inspecionado || '').toLowerCase().includes(busca) ||
         (i.checklist_titulo || '').toLowerCase().includes(busca) ||
-        (i.local_inspecionado || '').toLowerCase().includes(busca)
+        (i.setor_inspecionado || '').toLowerCase().includes(busca)
       );
     }
-    if (filtroChk) lista = lista.filter(i => i.checklist_titulo === filtroChk);
-    if (filtroCip) lista = lista.filter(i => i.cipeiro_nome === filtroCip);
-
-    if (filtroPer !== 'todos') {
-      const dias = parseInt(filtroPer);
-      const limite = new Date();
-      limite.setDate(limite.getDate() - dias);
-      lista = lista.filter(i => new Date(i.created_at) >= limite);
-    }
-
-    if (filtroRes) {
-      lista = lista.filter(i => {
-        const pct = parseFloat(i.percentual_conformidade) || 0;
-        if (filtroRes === 'ok') return pct >= 90;
-        if (filtroRes === 'parcial') return pct >= 70 && pct < 90;
-        if (filtroRes === 'nok') return pct < 70;
-        return true;
-      });
-    }
-
-    listaFiltrada = lista;
-    const wrap = document.getElementById('tableWrap');
-    const empty = document.getElementById('emptyState');
 
     if (lista.length === 0) {
-      wrap.style.display = 'none';
+      list.innerHTML = '';
+      list.style.display = 'none';
       empty.style.display = 'block';
-      if (inspecoes.length === 0) {
-        empty.querySelector('h3').textContent = 'Nenhuma inspeção realizada ainda';
-        empty.querySelector('p').innerHTML =
-          'Quando os cipeiros responderem os checklists no link <strong>checklistsCIPEIROS.html</strong>, as respostas aparecerão aqui automaticamente.';
-      } else {
-        empty.querySelector('h3').textContent = 'Nenhum resultado encontrado';
-        empty.querySelector('p').textContent = 'Tente ajustar os filtros.';
-      }
       return;
     }
 
-    wrap.style.display = 'block';
     empty.style.display = 'none';
-    const tbody = document.getElementById('tbodyInspecoes');
-    tbody.innerHTML = '';
+    list.style.display = 'grid';
+    list.innerHTML = '';
 
     lista.forEach(i => {
-      const pct = parseFloat(i.percentual_conformidade) || 0;
-      const cls = classeConformidade(pct);
-      const temFotos = i.fotos && i.fotos.length > 0;
-      const nomeEscapado = (i.cipeiro_nome || '').replace(/'/g, "\\'");
+      const pct = parseFloat(i.percentual_conformidade || 0);
+      const clsPct = pct >= 90 ? 'ok' : pct >= 70 ? 'warn' : 'bad';
+      const contrato = contratos.find(c => c.id === i.contrato_id);
 
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td><strong>${formatarData(i.created_at)}</strong></td>
-        <td>
-          <div style="font-weight:700;">${escaparHtml(i.cipeiro_nome || '—')}</div>
-          <small style="color:var(--text-soft); font-size:11.5px;">${escaparHtml(i.cipeiro_matricula || '')}</small>
-        </td>
-        <td>${escaparHtml(i.checklist_titulo || '—')}</td>
-        <td>${escaparHtml(i.local_inspecionado || '—')}</td>
-        <td>
-          <div class="progress-mini">
-            <div class="progress-mini-bar">
-              <div class="progress-mini-fill ${cls}" style="width:${pct}%"></div>
+      const card = document.createElement('div');
+      card.className = 'insp-card';
+      card.style.setProperty('--cor', clsPct === 'ok' ? '#10b981' : clsPct === 'warn' ? '#f59e0b' : '#e11d48');
+      card.innerHTML = `
+        <div class="insp-card-header">
+          <div style="flex:1; min-width:0;">
+            <div class="insp-card-title">${escaparHtml(i.checklist_titulo || 'Inspeção')}</div>
+            <div class="insp-card-meta">
+              👤 ${escaparHtml(i.cipeiro_nome || '—')}
+              • 📍 ${escaparHtml(i.local_inspecionado || '—')}
             </div>
-            <strong style="font-size:12.5px;">${pct.toFixed(0)}%</strong>
+            <div class="insp-card-badges">
+              ${contrato ? `<span class="badge badge-contrato">🏢 ${escaparHtml(contrato.nome)}</span>` : ''}
+              ${i.checklist_categoria ? `<span class="badge badge-categoria">${escaparHtml(i.checklist_categoria)}</span>` : ''}
+              <span class="badge badge-data">📅 ${new Date(i.created_at).toLocaleDateString('pt-BR')}</span>
+            </div>
           </div>
-        </td>
-        <td>
-          <span class="badge ${cls}">${i.total_conformes || 0} ✅ / ${i.total_nao_conformes || 0} ❌</span>
-          ${temFotos ? `<span style="font-size:11px; color:var(--info); font-weight:700; margin-left:6px;">📸 ${i.fotos.length}</span>` : ''}
-        </td>
-        <td>
-          <div class="row-actions">
-            <button class="icon-btn" title="Ver detalhes" onclick="abrirDetalhes('${i.id}')">👁️</button>
-            <button class="icon-btn pdf" title="Baixar PDF" onclick="exportarPDFIndividual('${i.id}')">📄</button>
-            <button class="icon-btn delete" title="Excluir" onclick="confirmarExcluirInspecao('${i.id}', '${nomeEscapado}')">🗑️</button>
+          <div class="insp-card-pct ${clsPct}">
+            <div class="num">${pct.toFixed(0)}%</div>
+            <div class="lbl">Conform.</div>
           </div>
-        </td>
+        </div>
+        <div class="insp-card-stats">
+          <span class="insp-stat">✅ <strong>${i.total_conformes || 0}</strong> conformes</span>
+          <span class="insp-stat">❌ <strong>${i.total_nao_conformes || 0}</strong> não conformes</span>
+          <span class="insp-stat">📝 <strong>${i.total_itens || 0}</strong> itens</span>
+          ${i.fotos && i.fotos.length ? `<span class="insp-stat">📸 <strong>${i.fotos.length}</strong> fotos</span>` : ''}
+        </div>
       `;
-      tbody.appendChild(tr);
+      card.onclick = () => abrirDetalhes(i.id);
+      list.appendChild(card);
     });
   }
 
-  // ============ MODAL DETALHES ============
   function abrirDetalhes(id) {
     const i = inspecoes.find(x => x.id === id);
     if (!i) return;
-
     inspecaoSelecionada = i;
-    const respostas = i.respostas || [];
-    const fotos = i.fotos || [];
 
-    let respostasHtml = '';
-    respostas.forEach((r, idx) => {
-      const v = r.resposta;
-      let status = 'na', label = '—', textoLivre = '';
+    const contrato = contratos.find(c => c.id === i.contrato_id);
+    const pct = parseFloat(i.percentual_conformidade || 0);
 
-      if (v === 'conforme' || v === 'sim') {
-        status = 'ok'; label = v === 'sim' ? 'Sim' : 'Conforme';
-      } else if (v === 'nao_conforme' || v === 'nao') {
-        status = 'nok'; label = v === 'nao' ? 'Não' : 'Não Conforme';
-      } else if (typeof v === 'number') {
-        status = v >= 7 ? 'ok' : 'nok'; label = `Nota: ${v}/10`;
-      } else if (typeof v === 'string' && v.trim() !== '') {
-        status = 'texto';
-        label = 'Texto';
-        textoLivre = v;
-      }
+    document.getElementById('modalDetTitle').textContent =
+      i.checklist_titulo || 'Detalhes da Inspeção';
 
-      const statusIcon = status === 'ok' ? '✓'
-                       : status === 'nok' ? '✗'
-                       : status === 'texto' ? '📝' : '·';
-
-      const fotosItem = r.fotos && r.fotos.length > 0 ? `
-        <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
-          ${r.fotos.map(url => `
-            <button class="foto-modal" style="width:60px; height:60px;" onclick="abrirLightbox('${url}')">
-              <img src="${url}">
-            </button>
-          `).join('')}
+    const body = document.getElementById('modalDetBody');
+    body.innerHTML = `
+      <div class="det-info-grid">
+        <div class="det-info">
+          <div class="lbl">Cipeiro</div>
+          <div class="val">${escaparHtml(i.cipeiro_nome || '—')}</div>
         </div>
-      ` : '';
-
-      respostasHtml += `
-        <div class="resp-item">
-          <div class="resp-status ${status}">${statusIcon}</div>
-          <div class="resp-info">
-            <strong>${idx + 1}. ${escaparHtml(r.pergunta || '—')}</strong>
-            <small><strong>Resposta:</strong> ${escaparHtml(label)}</small>
-            ${textoLivre ? `<div class="resp-texto">${escaparHtml(textoLivre)}</div>` : ''}
-            ${r.observacao ? `<div class="obs">💬 ${escaparHtml(r.observacao)}</div>` : ''}
-            ${fotosItem}
+        <div class="det-info">
+          <div class="lbl">Local</div>
+          <div class="val">${escaparHtml(i.local_inspecionado || '—')}</div>
+        </div>
+        <div class="det-info">
+          <div class="lbl">Contrato</div>
+          <div class="val">${contrato ? escaparHtml(contrato.nome) : 'Global'}</div>
+        </div>
+        <div class="det-info">
+          <div class="lbl">Data</div>
+          <div class="val">${new Date(i.created_at).toLocaleDateString('pt-BR')}</div>
+        </div>
+        <div class="det-info">
+          <div class="lbl">Conformidade</div>
+          <div class="val" style="color:${pct >= 90 ? '#047857' : pct >= 70 ? '#b45309' : '#991b1b'};">
+            ${pct.toFixed(1)}%
           </div>
         </div>
-      `;
-    });
-
-    const pct = parseFloat(i.percentual_conformidade) || 0;
-    const cls = classeConformidade(pct);
-
-    document.getElementById('modalBody').innerHTML = `
-      <div class="info-line"><strong>Cipeiro</strong>
-        <div>${escaparHtml(i.cipeiro_nome || '—')} ${i.cipeiro_matricula ? `(${escaparHtml(i.cipeiro_matricula)})` : ''}</div>
-      </div>
-      <div class="info-line"><strong>Checklist</strong>
-        <div>${escaparHtml(i.checklist_titulo || '—')} ${i.checklist_categoria ? `• ${escaparHtml(i.checklist_categoria)}` : ''}</div>
-      </div>
-      <div class="info-line"><strong>Local inspecionado</strong>
-        <div>${escaparHtml(i.local_inspecionado || '—')}</div>
-      </div>
-      <div class="info-line"><strong>Data/Hora</strong>
-        <div>${formatarData(i.created_at)}</div>
-      </div>
-      <div class="info-line"><strong>Resultado</strong>
-        <div>
-          <span class="badge ${cls}" style="margin-right:8px;">${pct.toFixed(1)}%</span>
-          <span style="color:var(--text-soft); font-size:12.5px;">
-            ${i.total_conformes || 0} conformes • ${i.total_nao_conformes || 0} não conformes • ${i.total_itens || 0} itens
-          </span>
+        <div class="det-info">
+          <div class="lbl">Itens</div>
+          <div class="val">${i.total_conformes || 0} ✅ / ${i.total_nao_conformes || 0} ❌</div>
         </div>
       </div>
-      ${i.observacoes ? `<div class="info-line"><strong>Observações</strong><div>${escaparHtml(i.observacoes)}</div></div>` : ''}
 
-      ${fotos.length > 0 ? `
-        <h4 style="margin-top:24px; margin-bottom:12px; font-size:15px; font-weight:800;">
-          📸 Fotos da Inspeção (${fotos.length})
+      <h4 style="font-size:13px; font-weight:800; color:var(--green-700);
+        text-transform:uppercase; letter-spacing:0.6px; margin-bottom:12px;">
+        📋 Itens Respondidos
+      </h4>
+      <div id="detItens"></div>
+
+      ${i.fotos && i.fotos.length ? `
+        <h4 style="font-size:13px; font-weight:800; color:var(--green-700);
+          text-transform:uppercase; letter-spacing:0.6px; margin:20px 0 12px;">
+          📸 Fotos (${i.fotos.length})
         </h4>
-        <div class="fotos-grid">
-          ${fotos.map(url => `
-            <button class="foto-modal" onclick="abrirLightbox('${url}')">
-              <img src="${url}" loading="lazy">
-            </button>
-          `).join('')}
+        <div class="det-fotos">
+          ${i.fotos.map(url => `<div class="det-foto"><img src="${url}" alt="Foto"></div>`).join('')}
         </div>
       ` : ''}
-
-      <h4 style="margin-top:24px; margin-bottom:12px; font-size:15px; font-weight:800;">
-        📝 Respostas (${respostas.length})
-      </h4>
-      ${respostasHtml || '<p style="color:var(--text-soft); text-align:center; padding:20px;">Nenhuma resposta registrada.</p>'}
     `;
+
+    // Renderiza itens
+    const detItens = document.getElementById('detItens');
+    const respostas = Array.isArray(i.respostas) ? i.respostas : [];
+
+    respostas.forEach((r, idx) => {
+      let respHtml = '';
+      let tipo = 'neutral';
+      let txt = '—';
+
+      if (r.resposta === 'conforme' || r.resposta === 'sim') {
+        tipo = 'ok'; txt = '✅ Conforme';
+      } else if (r.resposta === 'nao_conforme' || r.resposta === 'nao') {
+        tipo = 'bad'; txt = '❌ Não Conforme';
+      } else if (typeof r.resposta === 'number') {
+        tipo = r.resposta >= 7 ? 'ok' : 'bad';
+        txt = `⭐ ${r.resposta}/10`;
+      } else if (typeof r.resposta === 'string' && r.resposta.trim() !== '') {
+        tipo = 'texto'; txt = '📝 Texto';
+      }
+
+      const textoExtra = (r.tipo === 'texto' && r.resposta)
+        ? `<div class="det-item-texto">${escaparHtml(r.resposta)}</div>` : '';
+
+      const div = document.createElement('div');
+      div.className = 'det-item';
+      div.innerHTML = `
+        <div class="det-item-head">
+          <div class="det-item-pergunta">${idx + 1}. ${escaparHtml(r.pergunta || '—')}</div>
+          <span class="det-item-resp ${tipo}">${txt}</span>
+        </div>
+        ${textoExtra}
+      `;
+      detItens.appendChild(div);
+    });
 
     document.getElementById('modalDetalhes').classList.add('open');
   }
@@ -974,565 +574,275 @@
     inspecaoSelecionada = null;
   }
 
-  // ============ EXCLUIR ============
-  async function confirmarExcluirInspecao(id, nome) {
-    const insp = inspecoes.find(x => x.id === id);
-    if (!insp) return;
-
-    const confirmacao = prompt(
-      `⚠️ ATENÇÃO!\n\n` +
-      `Excluir a inspeção de "${nome}"?\n` +
-      `Checklist: ${insp.checklist_titulo}\n` +
-      `Local: ${insp.local_inspecionado}\n` +
-      `Data: ${formatarData(insp.created_at)}\n\n` +
-      `Digite EXCLUIR para confirmar:`
-    );
-
-    if (confirmacao !== 'EXCLUIR') {
-      mostrarToast('❌ Operação cancelada.');
-      return;
-    }
-
+  async function excluirInspecao() {
+    if (!inspecaoSelecionada) return;
+    if (!confirm(`Excluir esta inspeção de "${inspecaoSelecionada.cipeiro_nome}"?`)) return;
     try {
-      mostrarToast('⏳ Excluindo...');
-
-      const fotosParaRemover = [];
-
-      if (insp.fotos && Array.isArray(insp.fotos)) {
-        insp.fotos.forEach(url => {
-          const partes = url.split('/cipa-inspecoes/');
-          if (partes.length > 1) fotosParaRemover.push(partes[1]);
-        });
-      }
-
-      if (insp.respostas && Array.isArray(insp.respostas)) {
-        insp.respostas.forEach(r => {
-          if (r.fotos && Array.isArray(r.fotos)) {
-            r.fotos.forEach(url => {
-              const partes = url.split('/cipa-inspecoes/');
-              if (partes.length > 1) fotosParaRemover.push(partes[1]);
-            });
-          }
-        });
-      }
-
-      if (fotosParaRemover.length > 0) {
-        try {
-          await db.storage.from('cipa-inspecoes').remove(fotosParaRemover);
-        } catch (e) {
-          log('Erro ao remover fotos:', e);
-        }
-      }
-
-      const { error } = await db.from('inspecoes').delete().eq('id', id);
+      const { error } = await db.from('inspecoes').delete().eq('id', inspecaoSelecionada.id);
       if (error) throw error;
-
-      mostrarToast('🗑️ Inspeção excluída!');
+      fecharModal();
+      mostrarToast('🗑️ Inspeção excluída.');
       await carregarInspecoes();
-    } catch (err) {
-      log('Erro ao excluir:', err);
-      mostrarToast('❌ ' + err.message, true);
-    }
+    } catch (err) { mostrarToast('❌ ' + err.message, true); }
   }
 
-  // ============ CSV ============
-  function exportarCSV() {
-    if (listaFiltrada.length === 0) {
-      mostrarToast('⚠️ Nada para exportar', true);
-      return;
-    }
-
-    const header = ['Data', 'Cipeiro', 'Matrícula', 'Checklist', 'Categoria',
-                    'Local', 'Conformes', 'Não Conformes', 'Total', 'Conformidade %', 'Fotos'];
-    const rows = listaFiltrada.map(i => [
-      formatarData(i.created_at),
-      i.cipeiro_nome || '',
-      i.cipeiro_matricula || '',
-      i.checklist_titulo || '',
-      i.checklist_categoria || '',
-      i.local_inspecionado || '',
-      i.total_conformes || 0,
-      i.total_nao_conformes || 0,
-      i.total_itens || 0,
-      i.percentual_conformidade || 0,
-      (i.fotos && i.fotos.length) || 0
-    ]);
-
-    const csv = [header, ...rows].map(r =>
-      r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')
-    ).join('\n');
-
-    const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `inspecoes-cipa-${new Date().toISOString().slice(0,10)}.csv`;
-    link.click();
-    mostrarToast('📊 CSV exportado!');
-  }
-
-  // ================================================================
-  // ============ PDF INDIVIDUAL — COMPACTO (1 PÁGINA) =============
-  // ================================================================
-  async function exportarPDFIndividual(id) {
-    const insp = id ? inspecoes.find(x => x.id === id) : inspecaoSelecionada;
-    if (!insp) { mostrarToast('⚠️ Inspeção não encontrada', true); return; }
-
-    mostrarToast('📄 Gerando PDF...');
-
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF('p', 'mm', 'a4');
-    const largura = doc.internal.pageSize.getWidth();
-    const alturaPag = doc.internal.pageSize.getHeight();
-    const margem = 10;
-    const larguraUtil = largura - margem * 2;
-    const limiteInferior = alturaPag - 12;
-    let y = 0;
-
-    // ============ CABEÇALHO COMPACTO ============
-    doc.setFillColor(10, 31, 19);
-    doc.rect(0, 0, largura, 22, 'F');
-
-    // ✅ Carrega logo respeitando PROPORÇÃO REAL (sem repuxar)
-    let larguraLogo = 0;
-    try {
-      const logoBase64 = await urlParaBase64(
-        'https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/logo-cipa-ativa.png'
-      );
-      if (logoBase64) {
-        const proporcao = await obterProporcaoImagem(logoBase64);
-        const alturaLogo = 12;                        // altura fixa
-        larguraLogo = alturaLogo * proporcao;         // largura proporcional
-        doc.addImage(logoBase64, 'PNG', margem + 2, 5, larguraLogo, alturaLogo);
-      } else {
-        throw new Error('Logo vazia');
-      }
-    } catch (e) {
-      doc.setFillColor(255, 201, 60);
-      doc.circle(12, 11, 5, 'F');
-      doc.setTextColor(10, 31, 19);
-      doc.setFontSize(11);
-      doc.setFont('helvetica', 'bold');
-      doc.text('C', 10.2, 13);
-      larguraLogo = 15;
-    }
-
-    // ✅ Subtítulo posicionado logo depois da logo (não mais fixo)
-    const xSubtitulo = margem + 2 + larguraLogo + 6;
-
-    doc.setTextColor(255, 255, 255);
-    doc.setFontSize(8);
-    doc.setFont('helvetica', 'normal');
-    doc.text('Relatorio de Inspecao de Seguranca do Trabalho', xSubtitulo, 12);
-
-    doc.setFontSize(6.5);
-    doc.text(`Emitido em: ${new Date().toLocaleString('pt-BR')}`, largura - margem, 9, { align: 'right' });
-    doc.text(`Emissor: ${limparTextoParaPDF(usuario.nome)}`, largura - margem, 13, { align: 'right' });
-
-    y = 27;
-
-    // ============ DADOS EM UMA LINHA COMPACTA ============
-    doc.setFillColor(247, 249, 251);
-    doc.rect(margem, y, larguraUtil, 18, 'F');
-
-    doc.setDrawColor(46, 139, 87);
-    doc.setLineWidth(0.8);
-    doc.line(margem, y, margem + 3, y + 18);
-    doc.line(margem, y, margem + 3, y);
-
-    doc.setTextColor(100, 116, 139);
-    doc.setFontSize(6);
-    doc.setFont('helvetica', 'bold');
-    doc.text('INFORMACOES DA INSPECAO', margem + 4, y + 3.5);
-
-    doc.setTextColor(11, 18, 32);
-    doc.setFontSize(7.5);
-    doc.setFont('helvetica', 'bold');
-    doc.text('Cipeiro:', margem + 4, y + 8.5);
-    doc.text('Checklist:', margem + 4, y + 13);
-
-    doc.setFont('helvetica', 'normal');
-    doc.text(limparTextoParaPDF(insp.cipeiro_nome || '—'), margem + 22, y + 8.5);
-    doc.text(limparTextoParaPDF(insp.checklist_titulo || '—'), margem + 22, y + 13);
-
-    doc.setFont('helvetica', 'bold');
-    doc.text('Local:', margem + 100, y + 8.5);
-    doc.setFont('helvetica', 'normal');
-    doc.text(limparTextoParaPDF(insp.local_inspecionado || '—'), margem + 115, y + 8.5);
-    doc.setFont('helvetica', 'bold');
-    doc.text('Data:', margem + 100, y + 13);
-    doc.setFont('helvetica', 'normal');
-    doc.text(formatarData(insp.created_at), margem + 115, y + 13);
-
-    const pct = parseFloat(insp.percentual_conformidade) || 0;
-    if (pct >= 90) doc.setTextColor(4, 120, 87);
-    else if (pct >= 70) doc.setTextColor(146, 64, 14);
-    else doc.setTextColor(153, 27, 27);
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(13);
-    doc.text(`${pct.toFixed(1)}%`, largura - margem - 4, y + 11, { align: 'right' });
-
-    doc.setFontSize(6);
-    doc.setTextColor(100, 116, 139);
-    doc.text(`${insp.total_conformes || 0} OK • ${insp.total_nao_conformes || 0} NC`,
-             largura - margem - 4, y + 15, { align: 'right' });
-
-    y += 22;
-
-    // ============ ITENS ============
-    doc.setTextColor(11, 18, 32);
-    doc.setFontSize(9);
-    doc.setFont('helvetica', 'bold');
-    doc.text('ITENS INSPECIONADOS', margem, y + 3);
-    y += 5;
-
-    doc.setDrawColor(46, 139, 87);
-    doc.setLineWidth(0.6);
-    doc.line(margem, y, margem + 40, y);
-    y += 3;
-
-    const respostas = insp.respostas || [];
-    const alturaItem = 8;
-
-    const temFotos = insp.fotos && insp.fotos.length > 0;
-    const espacoMinimoFotos = temFotos ? 22 : 0;
-
-    respostas.forEach((r, idx) => {
-      if (y + alturaItem > limiteInferior - espacoMinimoFotos) {
-        doc.addPage();
-        y = 15;
-      }
-
-      const v = r.resposta;
-      let resultado = 'N/A';
-      let corFundo = [148, 163, 184];
-      let isTexto = false;
-      let textoConteudo = '';
-
-      if (v === 'conforme' || v === 'sim') {
-        resultado = 'CONFORME'; corFundo = [16, 185, 129];
-      } else if (v === 'nao_conforme' || v === 'nao') {
-        resultado = 'NAO CONF.'; corFundo = [225, 29, 72];
-      } else if (typeof v === 'number') {
-        resultado = `${v}/10`;
-        corFundo = v >= 7 ? [16, 185, 129] : [225, 29, 72];
-      } else if (typeof v === 'string' && v.trim() !== '') {
-        resultado = 'TEXTO';
-        corFundo = [59, 130, 246];
-        isTexto = true;
-        textoConteudo = v;
-      }
-
-      doc.setFontSize(8.5);
-      doc.setFont('helvetica', 'normal');
-      doc.setTextColor(11, 18, 32);
-
-      const perguntaTexto = `${idx + 1}. ${limparTextoParaPDF(r.pergunta || '—')}`;
-      const perguntaLines = doc.splitTextToSize(perguntaTexto, larguraUtil - 30);
-      const alturaLinha = Math.max(alturaItem, perguntaLines.length * 3.8 + 4);
-
-      if (isTexto) {
-        const textoLines = doc.splitTextToSize(limparTextoParaPDF(textoConteudo), larguraUtil - 30);
-        const alturaTexto = textoLines.length * 3.6 + 4;
-        if (y + alturaLinha + alturaTexto > limiteInferior - espacoMinimoFotos) {
-          doc.addPage(); y = 15;
-        }
-      } else if (y + alturaLinha > limiteInferior - espacoMinimoFotos) {
-        doc.addPage(); y = 15;
-      }
-
-      doc.setFillColor(...corFundo);
-      doc.roundedRect(margem, y, 18, 5.5, 1, 1, 'F');
-      doc.setTextColor(255, 255, 255);
-      doc.setFontSize(5.5);
-      doc.setFont('helvetica', 'bold');
-      doc.text(resultado, margem + 9, y + 3.7, { align: 'center' });
-
-      doc.setTextColor(11, 18, 32);
-      doc.setFontSize(8.5);
-      doc.setFont('helvetica', 'normal');
-      doc.text(perguntaLines, margem + 21, y + 3.8);
-
-      y += alturaLinha;
-
-      if (isTexto && textoConteudo.trim()) {
-        const textoLimpo = limparTextoParaPDF(textoConteudo);
-        const textoLines = doc.splitTextToSize(textoLimpo, larguraUtil - 30);
-
-        doc.setFillColor(239, 246, 255);
-        const alturaTexto = textoLines.length * 3.6 + 4;
-        doc.roundedRect(margem + 21, y, larguraUtil - 21, alturaTexto, 1.5, 1.5, 'F');
-
-        doc.setFillColor(59, 130, 246);
-        doc.rect(margem + 21, y, 1, alturaTexto, 'F');
-
-        doc.setTextColor(20, 20, 20);
-        doc.setFontSize(7.5);
-        doc.text(textoLines, margem + 24, y + 3.5);
-
-        y += alturaTexto + 1.5;
-      } else {
-        y += 0.8;
-      }
+  // ============ PDF ============
+  function loadImageAsDataURL(url) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          const maxW = 800;
+          const scale = img.naturalWidth > maxW ? maxW / img.naturalWidth : 1;
+          canvas.width = img.naturalWidth * scale;
+          canvas.height = img.naturalHeight * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', 0.75));
+        } catch (e) { reject(e); }
+      };
+      img.onerror = () => reject(new Error('Falha'));
+      img.src = url;
     });
+  }
+  function limparTextoParaPDF(txt) {
+    if (!txt) return '';
+    return String(txt)
+      .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
+      .replace(/[\u{2600}-\u{27BF}]/gu, '')
+      .replace(/[\u{1F000}-\u{1F2FF}]/gu, '')
+      .replace(/[\u{FE00}-\u{FE0F}]/gu, '')
+      .trim();
+  }
+  async function obterProporcaoImagem(base64) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img.naturalWidth / img.naturalHeight);
+      img.onerror = reject;
+      img.src = base64;
+    });
+  }
 
-    // ============ FOTOS ============
-    if (temFotos) {
-      const espacoNecessario = 22;
-      if (y + espacoNecessario > limiteInferior) {
-        doc.addPage(); y = 15;
-      } else {
-        y += 4;
+  async function baixarPDFDetalhes() {
+    if (!inspecaoSelecionada) return;
+    const btn = document.getElementById('btnBaixarPDFDet');
+    btn.disabled = true; btn.textContent = '⏳ Gerando...';
+
+    try {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit:'mm', format:'a4' });
+      const pageW = 210, pageH = 297, margin = 10;
+      const contentW = pageW - margin*2;
+      const limiteInferior = pageH - 12;
+      let y = 0;
+
+      const d = inspecaoSelecionada;
+      const contrato = contratos.find(c => c.id === d.contrato_id);
+
+      // Cabeçalho
+      doc.setFillColor(13, 40, 24);
+      doc.rect(0, 0, pageW, 22, 'F');
+
+      let larguraLogo = 0;
+      try {
+        const logoBase64 = await loadImageAsDataURL(
+          'https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/logo-cipa-ativa.png'
+        );
+        const prop = await obterProporcaoImagem(logoBase64);
+        const alturaLogo = 12;
+        larguraLogo = alturaLogo * prop;
+        doc.addImage(logoBase64, 'PNG', margin + 2, 5, larguraLogo, alturaLogo);
+      } catch (e) {
+        doc.setFillColor(255, 201, 60);
+        doc.circle(12, 11, 5, 'F');
+        doc.setTextColor(13, 40, 24);
+        doc.setFont('helvetica','bold'); doc.setFontSize(11);
+        doc.text('C', 10.2, 13);
+        larguraLogo = 15;
       }
 
-      doc.setTextColor(11, 18, 32);
-      doc.setFontSize(9);
-      doc.setFont('helvetica', 'bold');
-      doc.text(`FOTOS DA INSPECAO (${insp.fotos.length})`, margem, y);
-      y += 2.5;
+      const xSub = margin + 2 + larguraLogo + 6;
+      doc.setTextColor(255,255,255); doc.setFontSize(8);
+      doc.setFont('helvetica','normal');
+      doc.text('Relatorio de Inspecao de Seguranca do Trabalho', xSub, 12);
+      doc.setFontSize(6.5);
+      doc.text(`Emitido em: ${new Date().toLocaleString('pt-BR')}`, pageW - margin, 9, { align:'right' });
+      doc.text('CIPE', pageW - margin, 13, { align:'right' });
 
-      doc.setDrawColor(46, 139, 87);
-      doc.setLineWidth(0.6);
-      doc.line(margem, y, margem + 50, y);
+      y = 27;
+
+      // Dados
+      doc.setFillColor(247, 249, 251);
+      doc.rect(margin, y, contentW, 22, 'F');
+      doc.setDrawColor(46, 139, 87); doc.setLineWidth(0.8);
+      doc.line(margin, y, margin + 3, y + 22);
+      doc.line(margin, y, margin + 3, y);
+
+      doc.setTextColor(100, 116, 139); doc.setFontSize(6);
+      doc.setFont('helvetica','bold');
+      doc.text('INFORMACOES DA INSPECAO', margin + 4, y + 3.5);
+
+      doc.setTextColor(11, 18, 32); doc.setFontSize(7.5);
+      doc.setFont('helvetica','bold');
+      doc.text('Cipeiro:', margin + 4, y + 8.5);
+      doc.text('Checklist:', margin + 4, y + 13);
+      doc.text('Contrato:', margin + 4, y + 17.5);
+
+      doc.setFont('helvetica','normal');
+      doc.text(limparTextoParaPDF(d.cipeiro_nome || '—'), margin + 22, y + 8.5);
+      doc.text(limparTextoParaPDF(d.checklist_titulo || '—'), margin + 22, y + 13);
+      doc.text(limparTextoParaPDF(contrato?.nome || 'Global'), margin + 22, y + 17.5);
+
+      doc.setFont('helvetica','bold');
+      doc.text('Local:', margin + 100, y + 8.5);
+      doc.setFont('helvetica','normal');
+      doc.text(limparTextoParaPDF(d.local_inspecionado || '—'), margin + 115, y + 8.5);
+      doc.setFont('helvetica','bold');
+      doc.text('Data:', margin + 100, y + 13);
+      doc.setFont('helvetica','normal');
+      doc.text(new Date(d.created_at).toLocaleDateString('pt-BR'), margin + 115, y + 13);
+
+      const pct = parseFloat(d.percentual_conformidade) || 0;
+      if (pct >= 90) doc.setTextColor(4, 120, 87);
+      else if (pct >= 70) doc.setTextColor(146, 64, 14);
+      else doc.setTextColor(153, 27, 27);
+      doc.setFont('helvetica','bold'); doc.setFontSize(13);
+      doc.text(`${pct.toFixed(1)}%`, pageW - margin - 4, y + 11, { align:'right' });
+      doc.setFontSize(6); doc.setTextColor(100, 116, 139);
+      doc.text(`${d.total_conformes || 0} OK • ${d.total_nao_conformes || 0} NC`,
+               pageW - margin - 4, y + 15, { align:'right' });
+
+      y += 26;
+
+      // Itens
+      doc.setTextColor(11,18,32); doc.setFontSize(9);
+      doc.setFont('helvetica','bold');
+      doc.text('ITENS INSPECIONADOS', margin, y + 3);
+      y += 5;
+      doc.setDrawColor(46,139,87); doc.setLineWidth(0.6);
+      doc.line(margin, y, margin + 40, y);
       y += 3;
 
-      const colunas = 3;
-      const gap = 3;
-      const larguraFoto = (larguraUtil - gap * (colunas - 1)) / colunas;
-      const alturaFotoReal = larguraFoto * 0.75;
-      let colunaAtual = 0;
+      const respostas = Array.isArray(d.respostas) ? d.respostas : [];
+      respostas.forEach((r, idx) => {
+        if (y + 8 > limiteInferior) { doc.addPage(); y = 15; }
 
-      for (let i = 0; i < insp.fotos.length; i++) {
-        const url = insp.fotos[i];
+        const v = r.resposta;
+        let resultado = 'N/A';
+        let corFundo = [148,163,184];
+        let isTexto = false, textoConteudo = '';
 
-        if (y + alturaFotoReal + 4 > limiteInferior) {
-          doc.addPage();
-          y = 15;
-          colunaAtual = 0;
+        if (v === 'conforme' || v === 'sim') { resultado = 'CONFORME'; corFundo = [16,185,129]; }
+        else if (v === 'nao_conforme' || v === 'nao') { resultado = 'NAO CONF.'; corFundo = [225,29,72]; }
+        else if (typeof v === 'number') {
+          resultado = `${v}/10`;
+          corFundo = v >= 7 ? [16,185,129] : [225,29,72];
+        } else if (typeof v === 'string' && v.trim() !== '') {
+          resultado = 'TEXTO'; corFundo = [59,130,246]; isTexto = true; textoConteudo = v;
         }
 
-        const x = margem + colunaAtual * (larguraFoto + gap);
-        const base64 = await urlParaBase64(url);
+        doc.setFontSize(8.5); doc.setFont('helvetica','normal'); doc.setTextColor(11,18,32);
+        const perguntaTxt = `${idx + 1}. ${limparTextoParaPDF(r.pergunta || '—')}`;
+        const perguntaLines = doc.splitTextToSize(perguntaTxt, contentW - 30);
+        const alturaLinha = Math.max(8, perguntaLines.length * 3.8 + 4);
 
-        if (base64) {
+        if (isTexto) {
+          const textLines = doc.splitTextToSize(limparTextoParaPDF(textoConteudo), contentW - 30);
+          const alturaTxt = textLines.length * 3.6 + 4;
+          if (y + alturaLinha + alturaTxt > limiteInferior) { doc.addPage(); y = 15; }
+        } else if (y + alturaLinha > limiteInferior) { doc.addPage(); y = 15; }
+
+        doc.setFillColor(...corFundo);
+        doc.roundedRect(margin, y, 18, 5.5, 1, 1, 'F');
+        doc.setTextColor(255,255,255); doc.setFontSize(5.5); doc.setFont('helvetica','bold');
+        doc.text(resultado, margin + 9, y + 3.7, { align:'center' });
+
+        doc.setTextColor(11,18,32); doc.setFontSize(8.5); doc.setFont('helvetica','normal');
+        doc.text(perguntaLines, margin + 21, y + 3.8);
+        y += alturaLinha;
+
+        if (isTexto && textoConteudo.trim()) {
+          const textLines = doc.splitTextToSize(limparTextoParaPDF(textoConteudo), contentW - 30);
+          const alturaTxt = textLines.length * 3.6 + 4;
+          doc.setFillColor(239, 246, 255);
+          doc.roundedRect(margin + 21, y, contentW - 21, alturaTxt, 1.5, 1.5, 'F');
+          doc.setFillColor(59, 130, 246);
+          doc.rect(margin + 21, y, 1, alturaTxt, 'F');
+          doc.setTextColor(20,20,20); doc.setFontSize(7.5);
+          doc.text(textLines, margin + 24, y + 3.5);
+          y += alturaTxt + 1.5;
+        } else y += 0.8;
+      });
+
+      // Fotos
+      if (d.fotos && d.fotos.length) {
+        if (y + 22 > limiteInferior) { doc.addPage(); y = 15; }
+        else y += 4;
+
+        doc.setTextColor(11,18,32); doc.setFontSize(9); doc.setFont('helvetica','bold');
+        doc.text(`FOTOS DA INSPECAO (${d.fotos.length})`, margin, y);
+        y += 2.5;
+        doc.setDrawColor(46,139,87); doc.setLineWidth(0.6);
+        doc.line(margin, y, margin + 50, y);
+        y += 3;
+
+        const colunas = 3, gap = 3;
+        const larguraFoto = (contentW - gap * (colunas - 1)) / colunas;
+        const alturaFoto = larguraFoto * 0.75;
+        let col = 0;
+
+        for (let i = 0; i < d.fotos.length; i++) {
+          if (y + alturaFoto + 4 > limiteInferior) { doc.addPage(); y = 15; col = 0; }
+          const x = margin + col * (larguraFoto + gap);
           try {
-            doc.addImage(base64, 'JPEG', x, y, larguraFoto, alturaFotoReal);
-            doc.setDrawColor(229, 234, 240);
-            doc.setLineWidth(0.2);
-            doc.rect(x, y, larguraFoto, alturaFotoReal);
-
-            doc.setFontSize(5.5);
-            doc.setTextColor(100, 116, 139);
-            doc.text(`Foto ${i + 1}`, x + 1.5, y + alturaFotoReal + 2.2);
+            const b64 = await loadImageAsDataURL(d.fotos[i]);
+            doc.addImage(b64, 'JPEG', x, y, larguraFoto, alturaFoto);
+            doc.setDrawColor(229,234,240); doc.setLineWidth(0.2);
+            doc.rect(x, y, larguraFoto, alturaFoto);
+            doc.setFontSize(5.5); doc.setTextColor(100,116,139);
+            doc.text(`Foto ${i+1}`, x + 1.5, y + alturaFoto + 2.2);
           } catch (err) {
-            doc.setDrawColor(229, 234, 240);
-            doc.rect(x, y, larguraFoto, alturaFotoReal);
-            doc.setFontSize(6);
-            doc.setTextColor(148, 163, 184);
-            doc.text('Erro', x + larguraFoto/2, y + alturaFotoReal/2, { align: 'center' });
+            doc.setDrawColor(229,234,240); doc.rect(x, y, larguraFoto, alturaFoto);
           }
-        } else {
-          doc.setDrawColor(229, 234, 240);
-          doc.rect(x, y, larguraFoto, alturaFotoReal);
-          doc.setFontSize(6);
-          doc.setTextColor(148, 163, 184);
-          doc.text('Indisponivel', x + larguraFoto/2, y + alturaFotoReal/2 - 1, { align: 'center' });
-          doc.setFontSize(4.5);
-          doc.text('(bucket publico?)', x + larguraFoto/2, y + alturaFotoReal/2 + 2.5, { align: 'center' });
-        }
-
-        colunaAtual++;
-        if (colunaAtual >= colunas) {
-          colunaAtual = 0;
-          y += alturaFotoReal + 4;
+          col++;
+          if (col >= colunas) { col = 0; y += alturaFoto + 4; }
         }
       }
-    }
 
-    // ============ RODAPÉ ============
-    const totalPaginas = doc.internal.getNumberOfPages();
-    for (let i = 1; i <= totalPaginas; i++) {
-      doc.setPage(i);
-      doc.setDrawColor(229, 234, 240);
-      doc.setLineWidth(0.3);
-      doc.line(margem, alturaPag - 8, largura - margem, alturaPag - 8);
-      doc.setTextColor(148, 163, 184);
-      doc.setFontSize(6.5);
-      doc.setFont('helvetica', 'normal');
-      doc.text(`CIPA Ativa  •  Pagina ${i} de ${totalPaginas}`,
-        largura / 2, alturaPag - 4.5, { align: 'center' });
-    }
-
-    const nomeArquivo = `inspecao-${(insp.cipeiro_nome || 'cipeiro').replace(/\s+/g, '-').toLowerCase()}-${new Date(insp.created_at).toISOString().slice(0,10)}.pdf`;
-    doc.save(nomeArquivo);
-    mostrarToast(`📄 PDF gerado! ${totalPaginas} página${totalPaginas > 1 ? 's' : ''}`);
-  }
-
-  // ============ PDF RELATÓRIO ============
-  async function exportarRelatorioPDF() {
-    if (listaFiltrada.length === 0) {
-      mostrarToast('⚠️ Nada para exportar', true);
-      return;
-    }
-
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF('p', 'mm', 'a4');
-    const largura = doc.internal.pageSize.getWidth();
-
-    doc.setFillColor(10, 31, 19);
-    doc.rect(0, 0, largura, 45, 'F');
-
-    // ✅ Carrega logo respeitando PROPORÇÃO REAL
-    let larguraLogo = 0;
-    try {
-      const logoBase64 = await urlParaBase64(
-        'https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/logo-cipa-ativa.png'
-      );
-      if (logoBase64) {
-        const proporcao = await obterProporcaoImagem(logoBase64);
-        const alturaLogo = 18;
-        larguraLogo = alturaLogo * proporcao;
-        doc.addImage(logoBase64, 'PNG', 12, 13, larguraLogo, alturaLogo);
-      } else {
-        throw new Error('Logo vazia');
+      // Rodapé
+      const totalPag = doc.internal.getNumberOfPages();
+      for (let p = 1; p <= totalPag; p++) {
+        doc.setPage(p);
+        doc.setDrawColor(229,234,240); doc.setLineWidth(0.3);
+        doc.line(margin, pageH - 8, pageW - margin, pageH - 8);
+        doc.setTextColor(148,163,184); doc.setFontSize(6.5); doc.setFont('helvetica','normal');
+        doc.text(`CIPA Ativa  •  Pagina ${p} de ${totalPag}`, pageW/2, pageH - 4.5, { align:'center' });
       }
-    } catch (e) {
-      doc.setFillColor(255, 201, 60);
-      doc.circle(20, 22, 7.5, 'F');
-      doc.setTextColor(10, 31, 19);
-      doc.setFontSize(15);
-      doc.setFont('helvetica', 'bold');
-      doc.text('C', 17, 25);
-      larguraLogo = 20;
+
+      const nomeArq = `inspecao-${(d.checklist_titulo || 'insp').replace(/\s+/g,'-').toLowerCase()}-${Date.now()}.pdf`;
+      doc.save(nomeArq);
+      mostrarToast('📄 PDF gerado!');
+    } catch (err) {
+      console.error(err);
+      mostrarToast('❌ Erro ao gerar PDF: ' + err.message, true);
+    } finally {
+      btn.disabled = false; btn.textContent = '📄 Baixar PDF';
     }
-
-    // ✅ Subtítulo posicionado logo depois da logo
-    const xSubtitulo = 12 + larguraLogo + 8;
-
-    doc.setTextColor(255, 255, 255);
-    doc.setFontSize(11);
-    doc.setFont('helvetica', 'normal');
-    doc.text('Relatorio Consolidado de Inspecoes', xSubtitulo, 22);
-
-    doc.setFontSize(9);
-    doc.text('Conformidade NR-5', xSubtitulo, 28);
-
-    doc.setFontSize(7.5);
-    doc.text(`Emitido em: ${new Date().toLocaleString('pt-BR')}`, largura - 12, 30, { align: 'right' });
-    doc.text(`Emissor: ${limparTextoParaPDF(usuario.nome)}`, largura - 12, 35, { align: 'right' });
-
-    let y = 55;
-    doc.setTextColor(11, 18, 32);
-    doc.setFontSize(11);
-    doc.setFont('helvetica', 'bold');
-    doc.text('Resumo Estatistico', 12, y);
-    y += 6;
-
-    const total = listaFiltrada.length;
-    const somaPct = listaFiltrada.reduce((acc, i) => acc + (parseFloat(i.percentual_conformidade) || 0), 0);
-    const mediaPct = total > 0 ? (somaPct / total).toFixed(1) : '0';
-    const totalNC = listaFiltrada.reduce((acc, i) => acc + (parseInt(i.total_nao_conformes) || 0), 0);
-    const totalConf = listaFiltrada.reduce((acc, i) => acc + (parseInt(i.total_conformes) || 0), 0);
-
-    const cardW = (largura - 24) / 4;
-    const cards = [
-      { label: 'Total', valor: total.toString(), cor: [59, 130, 246] },
-      { label: 'Conformidade', valor: mediaPct + '%', cor: [16, 185, 129] },
-      { label: 'Conformes', valor: totalConf.toString(), cor: [46, 139, 87] },
-      { label: 'Nao Conf.', valor: totalNC.toString(), cor: [225, 29, 72] }
-    ];
-
-    cards.forEach((c, i) => {
-      const x = 12 + i * (cardW + 2);
-      doc.setFillColor(247, 249, 251);
-      doc.roundedRect(x, y, cardW, 18, 2, 2, 'F');
-
-      doc.setFillColor(...c.cor);
-      doc.rect(x, y, 2, 18, 'F');
-
-      doc.setTextColor(100, 116, 139);
-      doc.setFontSize(6);
-      doc.setFont('helvetica', 'bold');
-      doc.text(c.label.toUpperCase(), x + 4, y + 5.5);
-
-      doc.setTextColor(...c.cor);
-      doc.setFontSize(13);
-      doc.setFont('helvetica', 'bold');
-      doc.text(c.valor, x + 4, y + 13.5);
-    });
-
-    y += 26;
-    doc.setTextColor(11, 18, 32);
-    doc.setFontSize(11);
-    doc.setFont('helvetica', 'bold');
-    doc.text('Inspecoes Realizadas', 12, y);
-    y += 4;
-
-    const tableData = listaFiltrada.map(i => [
-      formatarData(i.created_at).slice(0, 10),
-      limparTextoParaPDF(i.cipeiro_nome || '—'),
-      limparTextoParaPDF(i.checklist_titulo || '—'),
-      limparTextoParaPDF(i.local_inspecionado || '—'),
-      `${i.total_conformes || 0}/${i.total_itens || 0}`,
-      `${(parseFloat(i.percentual_conformidade) || 0).toFixed(1)}%`
-    ]);
-
-    doc.autoTable({
-      startY: y,
-      head: [['Data', 'Cipeiro', 'Checklist', 'Local', 'OK/Total', 'Conform.']],
-      body: tableData,
-      theme: 'grid',
-      headStyles: {
-        fillColor: [30, 95, 63],
-        textColor: [255, 255, 255],
-        fontStyle: 'bold',
-        fontSize: 8,
-        halign: 'left'
-      },
-      bodyStyles: { fontSize: 8, textColor: [11, 18, 32] },
-      alternateRowStyles: { fillColor: [247, 249, 251] },
-      columnStyles: {
-        0: { cellWidth: 22 },
-        1: { cellWidth: 35 },
-        2: { cellWidth: 42 },
-        3: { cellWidth: 42 },
-        4: { cellWidth: 17, halign: 'center' },
-        5: { cellWidth: 18, halign: 'center', fontStyle: 'bold' }
-      },
-      margin: { left: 12, right: 12 }
-    });
-
-    const totalPag = doc.internal.getNumberOfPages();
-    for (let i = 1; i <= totalPag; i++) {
-      doc.setPage(i);
-      const alturaPag = doc.internal.pageSize.getHeight();
-      doc.setDrawColor(229, 234, 240);
-      doc.setLineWidth(0.3);
-      doc.line(12, alturaPag - 12, largura - 12, alturaPag - 12);
-      doc.setTextColor(148, 163, 184);
-      doc.setFontSize(7);
-      doc.setFont('helvetica', 'normal');
-      doc.text(`CIPA Ativa • Relatorio de Inspecoes • Pagina ${i} de ${totalPag}`,
-        largura / 2, alturaPag - 7, { align: 'center' });
-    }
-
-    doc.save(`relatorio-inspecoes-cipa-${new Date().toISOString().slice(0,10)}.pdf`);
-    mostrarToast('📄 Relatório PDF gerado!');
   }
 
-  // ============ INIT ============
   (async function init() {
     log('Iniciando inspecoes.html...');
-    const logado = await verificarLogin();
-    if (!logado) return;
+    const ok = await verificarLogin();
+    if (!ok) return;
     aplicarUsuario();
+    await carregarContratos();
     await carregarInspecoes();
     setTimeout(() => document.getElementById('loadingOverlay').classList.add('hidden'), 400);
-
     document.getElementById('modalDetalhes').addEventListener('click', e => {
       if (e.target.id === 'modalDetalhes') fecharModal();
     });
-
     log('✅ Pronto.');
   })();
 </script>
