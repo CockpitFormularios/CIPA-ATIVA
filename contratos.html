@@ -447,4 +447,47 @@
   }
 
   async function excluir(id) {
-    const
+    const c = contratos.find(x => x.id === id);
+    if (!c) return;
+
+    // Conta vínculos
+    const [{ count: nGest }, { count: nMem }, { count: nInsp }] = await Promise.all([
+      db.from('gestoes').select('*', { count: 'exact', head: true }).eq('contrato_id', id),
+      db.from('members').select('*', { count: 'exact', head: true }).eq('contrato_id', id),
+      db.from('inspecoes').select('*', { count: 'exact', head: true }).eq('contrato_id', id),
+    ]);
+
+    if ((nGest||0) + (nMem||0) + (nInsp||0) > 0) {
+      if (!confirm(`⚠️ "${c.nome}" possui ${nGest||0} gestão(ões), ${nMem||0} membro(s) e ${nInsp||0} inspeção(ões).\n\nAo excluir, esses registros ficarão ÓRFÃOS (contrato_id = null).\n\nDeseja continuar?`)) return;
+    } else {
+      if (!confirm(`Excluir o contrato "${c.nome}"?`)) return;
+    }
+
+    try {
+      const { error } = await db.from('contratos').delete().eq('id', id);
+      if (error) throw error;
+      mostrarToast('🗑️ Contrato excluído.');
+      await carregar();
+    } catch (err) {
+      mostrarToast('❌ ' + err.message, true);
+    }
+  }
+
+  (async function init() {
+    log('Iniciando contratos.html...');
+    const ok = await verificarLogin();
+    if (!ok) return;
+    aplicarUsuario();
+    await carregar();
+    setTimeout(() => document.getElementById('loadingOverlay').classList.add('hidden'), 400);
+
+    document.getElementById('modal').addEventListener('click', e => {
+      if (e.target.id === 'modal') fecharModal();
+    });
+    document.getElementById('inputNome').addEventListener('keypress', e => {
+      if (e.key === 'Enter') salvar();
+    });
+  })();
+</script>
+</body>
+</html>
