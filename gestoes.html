@@ -517,4 +517,78 @@
 
     if (existentes && existentes.length > 0 && existentes[0].id !== id) {
       if (!confirm(`Já existe a gestão "${existentes[0].nome}" em vigor neste contrato.\n\nDeseja encerrá-la e ativar esta?`)) return;
-      await db.from('gestoes').update({ em_vigor: false, encerrada_em: new
+      await db.from('gestoes').update({ em_vigor: false, encerrada_em: new Date().toISOString() })
+        .eq('id', existentes[0].id);
+    }
+
+    const { error } = await db.from('gestoes').update({
+      em_vigor: true,
+      encerrada_em: null,
+      encerrada_por: null,
+      motivo_encerramento: null
+    }).eq('id', id);
+
+    if (error) { mostrarToast('❌ ' + error.message, true); return; }
+    mostrarToast('🟢 Gestão ativada!');
+    await carregarGestoes();
+  }
+
+  async function encerrar(id) {
+    const g = gestoes.find(x => x.id === id);
+    if (!g) return;
+
+    const motivo = prompt(`Encerrar a gestão "${g.nome}"?\n\nMotivo (opcional):`);
+    if (motivo === null) return;
+
+    try {
+      // Usa a RPC se existir (faz snapshot + arquiva inspeções); senão, só atualiza
+      const { error: errRpc } = await db.rpc('encerrar_cipa_contrato', {
+        p_contrato_id: g.contrato_id,
+        p_motivo: motivo || null,
+        p_encerrada_por: usuario.nome
+      });
+
+      if (errRpc) {
+        // Fallback: só encerra a gestão
+        const { error } = await db.from('gestoes').update({
+          em_vigor: false,
+          encerrada_em: new Date().toISOString(),
+          encerrada_por: usuario.nome,
+          motivo_encerramento: motivo || null
+        }).eq('id', id);
+        if (error) throw error;
+      }
+
+      mostrarToast('🔒 Gestão encerrada!');
+      await carregarGestoes();
+    } catch (err) {
+      mostrarToast('❌ ' + err.message, true);
+    }
+  }
+
+  async function excluir(id) {
+    if (!confirm('Excluir esta gestão? Os membros vinculados ficarão órfãos.')) return;
+    try {
+      const { error } = await db.from('gestoes').delete().eq('id', id);
+      if (error) throw error;
+      mostrarToast('🗑️ Gestão excluída.');
+      await carregarGestoes();
+    } catch (err) { mostrarToast('❌ ' + err.message, true); }
+  }
+
+  (async function init() {
+    log('Iniciando gestoes.html...');
+    const ok = await verificarLogin();
+    if (!ok) return;
+    aplicarUsuario();
+    await carregarContratos();
+    await carregarGestoes();
+    setTimeout(() => document.getElementById('loadingOverlay').classList.add('hidden'), 400);
+    document.getElementById('modal').addEventListener('click', e => {
+      if (e.target.id === 'modal') fecharModal();
+    });
+    log('✅ Pronto.');
+  })();
+</script>
+</body>
+</html>
