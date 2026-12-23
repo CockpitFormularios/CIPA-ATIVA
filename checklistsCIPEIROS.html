@@ -5,13 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Inspeções | CIPA Ativa</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-<!-- ✅ FAVICON -->
 <link rel="icon" type="image/png" sizes="32x32" href="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/icone-app.png">
 <link rel="icon" type="image/png" sizes="16x16" href="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/icone-app.png">
 <link rel="shortcut icon" href="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/icone-app.png">
 <link rel="apple-touch-icon" sizes="180x180" href="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/icone-app.png">
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
@@ -34,33 +31,18 @@
   body { background: var(--bg); color: var(--text); min-height: 100vh;
     font-size: 14px; -webkit-font-smoothing: antialiased; }
 
-  /* ============ LOADING SIMPLIFICADO ============ */
   .loading-overlay { position: fixed; inset: 0;
     background: linear-gradient(135deg, var(--green-900), var(--green-700));
     display: flex; align-items: center; justify-content: center;
     flex-direction: column; gap: 22px; z-index: 9999;
     color: #fff; transition: opacity 0.4s; }
   .loading-overlay.hidden { opacity: 0; pointer-events: none; }
-
-  .loading-logo {
-    width: 130px;
-    height: 130px;
-    object-fit: contain;
+  .loading-logo { width: 130px; height: 130px; object-fit: contain;
     animation: pulse-logo 1.5s ease-in-out infinite;
-    filter: drop-shadow(0 8px 30px rgba(255,201,60,0.5));
-  }
-
+    filter: drop-shadow(0 8px 30px rgba(255,201,60,0.5)); }
   @keyframes pulse-logo {
-    0%, 100% {
-      transform: scale(1);
-      opacity: 1;
-      filter: drop-shadow(0 8px 30px rgba(255,201,60,0.5));
-    }
-    50% {
-      transform: scale(1.12);
-      opacity: 0.85;
-      filter: drop-shadow(0 8px 40px rgba(255,201,60,0.7));
-    }
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.12); opacity: 0.85; }
   }
 
   .header { background: linear-gradient(135deg, var(--green-900), var(--green-700));
@@ -68,15 +50,9 @@
     position: sticky; top: 0; z-index: 50;
     display: flex; justify-content: space-between;
     align-items: center; flex-wrap: wrap; gap: 12px; }
-
-  .header-logo {
-    height: 52px;
-    width: auto;
-    max-width: 240px;
+  .header-logo { height: 52px; width: auto; max-width: 240px;
     object-fit: contain;
-    filter: drop-shadow(0 2px 8px rgba(0,0,0,0.3));
-  }
-
+    filter: drop-shadow(0 2px 8px rgba(0,0,0,0.3)); }
   .user-chip { background: rgba(255,255,255,0.12);
     padding: 8px 14px; border-radius: 30px;
     font-size: 13px; font-weight: 600;
@@ -119,7 +95,7 @@
     text-align: center; margin-bottom: 26px; line-height: 1.5; }
 
   .cipeiros-grid { display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
     gap: 12px; }
   .cipeiro-btn { background: #fff; border: 2px solid var(--border);
     border-radius: 14px; padding: 16px 12px;
@@ -141,6 +117,10 @@
     color: var(--text); line-height: 1.3; }
   .cipeiro-cargo { font-size: 10.5px; color: var(--text-soft);
     font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+  .cipeiro-contrato { font-size: 10px; font-weight: 700;
+    color: var(--green-700); background: var(--green-100);
+    padding: 3px 9px; border-radius: 12px; margin-top: 2px;
+    display: inline-block; }
 
   .checklists-list { display: grid; gap: 12px; }
   .checklist-btn { background: #fff; border: 2px solid var(--border);
@@ -158,7 +138,8 @@
     background: var(--green-100); }
   .checklist-btn-info { flex: 1; }
   .checklist-btn-info h4 { font-size: 15px; font-weight: 800;
-    margin-bottom: 4px; color: var(--text); }
+    margin-bottom: 4px; color: var(--text);
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .checklist-btn-info p { font-size: 12.5px; color: var(--text-soft);
     line-height: 1.3; }
   .checklist-btn-badge { background: var(--green-100);
@@ -166,6 +147,9 @@
     border-radius: 20px; font-size: 10.5px;
     font-weight: 800; letter-spacing: 0.3px;
     flex-shrink: 0; }
+  .tag-global { font-size: 10px; font-weight: 700;
+    color: #475569; background: #f1f5f9;
+    padding: 2px 8px; border-radius: 10px; }
 
   .insp-header { background: linear-gradient(135deg, var(--green-900), var(--green-700));
     color: #fff; border-radius: var(--radius-lg);
@@ -341,113 +325,44 @@
     border-color: var(--danger); }
   .resumo-item.nok .num { color: #991b1b; }
 
-  .fotos-final-section {
-    background: #fff;
+  .fotos-final-section { background: #fff;
     border: 1.5px solid var(--border);
-    border-radius: 14px;
-    padding: 22px;
-    margin-bottom: 20px;
-  }
-
-  .fotos-final-title {
-    font-size: 15px;
-    font-weight: 800;
-    color: var(--text);
-    margin-bottom: 6px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .fotos-final-hint {
-    font-size: 12.5px;
-    color: var(--text-soft);
-    margin-bottom: 14px;
-    line-height: 1.5;
-  }
-
-  .btn-add-foto-final {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 11px 18px;
-    background: #fff;
-    border: 2px solid var(--green-600);
-    border-radius: 11px;
-    cursor: pointer;
-    font-size: 13.5px;
-    font-weight: 700;
-    color: var(--green-700);
-    font-family: inherit;
-    transition: all 0.22s;
-  }
-
-  .btn-add-foto-final:hover {
-    background: var(--green-600);
-    color: #fff;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(46,139,87,0.3);
-  }
-
-  .fotos-final-preview {
-    display: grid;
+    border-radius: 14px; padding: 22px; margin-bottom: 20px; }
+  .fotos-final-title { font-size: 15px; font-weight: 800;
+    color: var(--text); margin-bottom: 6px;
+    display: flex; align-items: center; gap: 8px; }
+  .fotos-final-hint { font-size: 12.5px; color: var(--text-soft);
+    margin-bottom: 14px; line-height: 1.5; }
+  .btn-add-foto-final { display: inline-flex; align-items: center;
+    gap: 8px; padding: 11px 18px; background: #fff;
+    border: 2px solid var(--green-600); border-radius: 11px;
+    cursor: pointer; font-size: 13.5px; font-weight: 700;
+    color: var(--green-700); font-family: inherit;
+    transition: all 0.22s; }
+  .btn-add-foto-final:hover { background: var(--green-600);
+    color: #fff; transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(46,139,87,0.3); }
+  .fotos-final-preview { display: grid;
     grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-    gap: 12px;
-    margin-top: 14px;
-  }
-
-  .foto-final-item {
-    position: relative;
-    aspect-ratio: 1;
-    border-radius: 12px;
-    overflow: hidden;
-    border: 2px solid var(--border);
-    background: var(--bg);
-  }
-
-  .foto-final-item img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-
-  .foto-final-remove {
-    position: absolute;
-    top: 6px;
-    right: 6px;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: var(--danger);
-    color: #fff;
-    border: 2px solid #fff;
-    cursor: pointer;
-    font-size: 13px;
-    font-weight: 800;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 3px 8px rgba(0,0,0,0.3);
-    transition: all 0.2s;
-  }
-
-  .foto-final-remove:hover {
-    transform: scale(1.15);
-    box-shadow: 0 5px 12px rgba(225,29,72,0.5);
-  }
-
-  .foto-uploading-overlay {
-    position: absolute;
-    inset: 0;
-    background: rgba(0,0,0,0.6);
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 20px;
-    font-weight: 700;
-  }
+    gap: 12px; margin-top: 14px; }
+  .foto-final-item { position: relative; aspect-ratio: 1;
+    border-radius: 12px; overflow: hidden;
+    border: 2px solid var(--border); background: var(--bg); }
+  .foto-final-item img { width: 100%; height: 100%;
+    object-fit: cover; display: block; }
+  .foto-final-remove { position: absolute; top: 6px; right: 6px;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--danger); color: #fff;
+    border: 2px solid #fff; cursor: pointer;
+    font-size: 13px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.3); transition: all 0.2s; }
+  .foto-final-remove:hover { transform: scale(1.15);
+    box-shadow: 0 5px 12px rgba(225,29,72,0.5); }
+  .foto-uploading-overlay { position: absolute; inset: 0;
+    background: rgba(0,0,0,0.6); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 700; }
 
   .toast { position: fixed; bottom: 30px; left: 50%;
     transform: translateX(-50%) translateY(120px);
@@ -472,14 +387,12 @@
 </head>
 <body>
 
-<!-- ============ LOADING ============ -->
 <div class="loading-overlay" id="loadingOverlay">
   <img src="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/icone-app.png"
        alt="CIPA Ativa" class="loading-logo">
   <p style="font-weight:600;">Carregando inspeções...</p>
 </div>
 
-<!-- ============ HEADER ============ -->
 <header class="header">
   <div class="header-brand">
     <img src="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/logo-cipa-ativa.png"
@@ -507,14 +420,11 @@
     </div>
   </div>
 
-  <!-- ETAPA 1 -->
   <div class="screen active" id="screen1">
     <div class="card">
       <h2 class="card-title">👋 Quem está realizando a inspeção?</h2>
       <p class="card-subtitle">Selecione seu nome abaixo para começar</p>
-
       <div class="cipeiros-grid" id="cipeirosGrid"></div>
-
       <div class="empty-state" id="emptyCipeiros" style="display:none;">
         <div class="icon">👥</div>
         <h3>Nenhum cipeiro cadastrado</h3>
@@ -523,23 +433,19 @@
     </div>
   </div>
 
-  <!-- ETAPA 2 -->
   <div class="screen" id="screen2">
     <div class="card">
       <h2 class="card-title">📋 Qual checklist você vai aplicar?</h2>
-      <p class="card-subtitle">Escolha o modelo de inspeção</p>
-
+      <p class="card-subtitle" id="checklistSubtitle">Escolha o modelo de inspeção</p>
       <div class="checklists-list" id="checklistsList"></div>
-
       <div class="empty-state" id="emptyChecklists" style="display:none;">
         <div class="icon">📭</div>
         <h3>Nenhum checklist disponível</h3>
-        <p>O SESMT ainda não criou nenhum checklist.</p>
+        <p id="emptyChecklistsMsg">O SESMT ainda não criou nenhum checklist.</p>
       </div>
     </div>
   </div>
 
-  <!-- ETAPA 3 -->
   <div class="screen" id="screen3">
     <div class="insp-header">
       <div class="insp-header-icon" id="inspIcon">📋</div>
@@ -549,7 +455,6 @@
       </div>
     </div>
 
-    <!-- DADOS DA INSPEÇÃO -->
     <div class="card">
       <div class="insp-info-grid">
         <div class="info-group">
@@ -573,21 +478,17 @@
       </div>
     </div>
 
-    <!-- ITENS DO CHECKLIST -->
     <div id="itensContainer"></div>
 
-    <!-- SEÇÃO DE FOTOS FINAL -->
     <div class="fotos-final-section">
       <div class="fotos-final-title">📸 Fotos da Inspeção</div>
       <p class="fotos-final-hint">
         Anexe fotos do local, equipamentos, evidências de não conformidade, etc. (até 5MB por foto)
       </p>
-
       <button type="button" class="btn-add-foto-final" onclick="document.getElementById('fotoFinalInput').click()">
         📷 Adicionar Foto
       </button>
       <input type="file" id="fotoFinalInput" accept="image/*" capture="environment" multiple hidden onchange="adicionarFotos(event)">
-
       <div class="fotos-final-preview" id="fotosFinalPreview"></div>
     </div>
 
@@ -599,19 +500,15 @@
     </div>
   </div>
 
-  <!-- ETAPA 4 -->
   <div class="screen" id="screen4">
     <div class="card sucesso-card">
       <div class="sucesso-icon">✅</div>
       <h2>Inspeção enviada!</h2>
       <p>Sua inspeção foi registrada com sucesso e já está disponível para o SESMT.</p>
-
       <div class="resumo-grid" id="resumoGrid"></div>
-
       <button class="btn btn-primary btn-block" onclick="baixarPDF()" style="margin-bottom:12px;">
         📄 Baixar PDF da Inspeção
       </button>
-
       <button class="btn btn-gold btn-block" onclick="novaInspecao()">
         🔄 Fazer Nova Inspeção
       </button>
@@ -633,6 +530,7 @@
   let cipeiros = [];
   let checklists = [];
   let cipeiroSelecionado = null;
+  let contratoSelecionado = null;
   let checklistSelecionado = null;
   let respostas = {};
   let fotos = [];
@@ -676,22 +574,28 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // ============ CARREGAR CIPEIROS ============
+  // ============ CARREGAR CIPEIROS (multi-contrato) ============
   async function carregarCipeiros() {
     log('Carregando cipeiros...');
-    const { data: gestao, error: errG } = await db
-      .from('gestoes').select('*').eq('em_vigor', true).maybeSingle();
+    const { data: gestoes, error: errG } = await db
+      .from('gestoes')
+      .select('*, contratos(id, nome, codigo)')
+      .eq('em_vigor', true);
 
     if (errG) log('Erro gestão:', errG);
-    if (!gestao) {
+
+    if (!gestoes || gestoes.length === 0) {
       document.getElementById('cipeirosGrid').innerHTML = '';
       document.getElementById('emptyCipeiros').style.display = 'block';
       return;
     }
 
+    const gestaoIds = gestoes.map(g => g.id);
+
     const { data, error } = await db
-      .from('members').select('*')
-      .eq('gestao_id', gestao.id)
+      .from('members')
+      .select('*, contratos(id, nome, codigo)')
+      .in('gestao_id', gestaoIds)
       .eq('ativo', true)
       .order('name', { ascending: true });
 
@@ -723,23 +627,29 @@
       const fotoHtml = c.photo_url
         ? `<img src="${c.photo_url}" alt="${escaparHtml(c.name)}">`
         : iniciais(c.name);
+      const contratoNome = c.contratos?.nome || '';
 
       btn.innerHTML = `
         <div class="cipeiro-avatar">${fotoHtml}</div>
         <div class="cipeiro-nome">${escaparHtml(c.name)}</div>
         <div class="cipeiro-cargo">${escaparHtml((c.role || '').replace('-', ' '))}</div>
+        ${contratoNome ? `<div class="cipeiro-contrato">🏢 ${escaparHtml(contratoNome)}</div>` : ''}
       `;
       grid.appendChild(btn);
     });
   }
 
-  // ============ CARREGAR CHECKLISTS ============
-  async function carregarChecklists() {
-    log('Carregando checklists...');
-    const { data, error } = await db
-      .from('checklists').select('*')
-      .eq('ativo', true)
-      .order('titulo', { ascending: true });
+  // ============ CARREGAR CHECKLISTS (filtrados por contrato) ============
+  async function carregarChecklists(contratoId = null) {
+    log('Carregando checklists... contrato:', contratoId);
+
+    let query = db.from('checklists').select('*').eq('ativo', true);
+
+    if (contratoId) {
+      query = query.or(`contrato_id.eq.${contratoId},contrato_id.is.null`);
+    }
+
+    const { data, error } = await query.order('titulo', { ascending: true });
 
     if (error) {
       log('Erro:', error);
@@ -748,14 +658,18 @@
     }
 
     checklists = data || [];
-    log('Checklists:', checklists.length);
+    log('Checklists disponíveis:', checklists.length);
 
     const list = document.getElementById('checklistsList');
     const empty = document.getElementById('emptyChecklists');
+    const msg = document.getElementById('emptyChecklistsMsg');
 
     if (checklists.length === 0) {
       list.innerHTML = '';
       empty.style.display = 'block';
+      msg.textContent = contratoId
+        ? 'Não há checklists vinculados a este contrato nem checklists globais.'
+        : 'O SESMT ainda não criou nenhum checklist.';
       return;
     }
 
@@ -767,13 +681,17 @@
       btn.className = 'checklist-btn';
       btn.onclick = () => selecionarChecklist(c);
       const itens = Array.isArray(c.itens) ? c.itens.length : 0;
+      const isGlobal = !c.contrato_id;
 
       btn.innerHTML = `
         <div class="checklist-btn-icon" style="background: ${c.cor}20;">
           ${c.icone || '📋'}
         </div>
         <div class="checklist-btn-info">
-          <h4>${escaparHtml(c.titulo)}</h4>
+          <h4>
+            ${escaparHtml(c.titulo)}
+            ${isGlobal ? '<span class="tag-global">🌐 Global</span>' : ''}
+          </h4>
           <p>${escaparHtml(c.descricao || 'Sem descrição')}</p>
         </div>
         <div class="checklist-btn-badge">${itens} itens</div>
@@ -785,8 +703,19 @@
   // ============ SELECIONAR ============
   function selecionarCipeiro(c) {
     cipeiroSelecionado = c;
+    contratoSelecionado = c.contrato_id || c.contratos?.id || null;
+
     document.getElementById('userChip').style.display = 'flex';
-    document.getElementById('userChipName').textContent = c.name;
+    document.getElementById('userChipName').textContent =
+      `${c.name}${c.contratos?.nome ? ' • ' + c.contratos.nome : ''}`;
+
+    const sub = document.getElementById('checklistSubtitle');
+    sub.textContent = c.contratos?.nome
+      ? `Checklists disponíveis para: ${c.contratos.nome}`
+      : 'Escolha o modelo de inspeção';
+
+    carregarChecklists(contratoSelecionado);
+
     mostrarToast(`👤 Olá, ${c.name.split(' ')[0]}!`);
     irParaEtapa(2);
   }
@@ -796,8 +725,10 @@
     respostas = {};
     fotos = [];
 
+    const contratoNome = cipeiroSelecionado?.contratos?.nome || '';
     document.getElementById('inspTitulo').textContent = c.titulo;
-    document.getElementById('inspCategoria').textContent = c.categoria || 'Sem categoria';
+    document.getElementById('inspCategoria').textContent =
+      `${c.categoria || 'Sem categoria'}${contratoNome ? ' • 🏢 ' + contratoNome : ''}`;
     document.getElementById('inspIcon').textContent = c.icone || '📋';
     document.getElementById('inspData').value = new Date().toISOString().slice(0, 10);
     document.getElementById('inspLocal').value = '';
@@ -1026,7 +957,6 @@
         resposta: valor
       });
 
-      // ✅ Item tipo "texto" NÃO conta no percentual
       if (item.tipo === 'texto') {
         itensTexto++;
         return;
@@ -1039,7 +969,6 @@
       } else na++;
     });
 
-    // ✅ Percentual calculado APENAS sobre itens avaliáveis (exclui texto)
     const itensAvaliaveis = itens.length - itensTexto;
     const percentual = itensAvaliaveis > 0
       ? ((conforme / itensAvaliaveis) * 100).toFixed(2)
@@ -1065,6 +994,7 @@
         total_nao_conformes: naoConforme,
         total_na: na,
         percentual_conformidade: percentual,
+        contrato_id: contratoSelecionado,
         status: 'concluida',
         created_at: data ? new Date(data + 'T12:00:00').toISOString() : new Date().toISOString()
       }]);
@@ -1075,6 +1005,7 @@
         checklistTitulo: checklistSelecionado.titulo,
         checklistCategoria: checklistSelecionado.categoria || '-',
         cipeiroNome: cipeiroSelecionado.name,
+        contratoNome: cipeiroSelecionado?.contratos?.nome || '',
         local: local,
         data: data || new Date().toISOString().slice(0, 10),
         itens: JSON.parse(JSON.stringify(itens)),
@@ -1142,7 +1073,6 @@
       .trim();
   }
 
-  // ✅ Calcula proporção de imagem (não repuxar no PDF)
   async function obterProporcaoImagem(base64) {
     return new Promise((resolve, reject) => {
       const img = new Image();
@@ -1172,11 +1102,9 @@
 
       const d = ultimaInspecao;
 
-      // ===== CABEÇALHO =====
       doc.setFillColor(13, 40, 24);
       doc.rect(0, 0, pageW, 22, 'F');
 
-      // ✅ Logo respeitando proporção real
       let larguraLogo = 0;
       try {
         const logoBase64 = await loadImageAsDataURL(
@@ -1200,9 +1128,7 @@
         larguraLogo = 15;
       }
 
-      // Subtítulo após a logo
       const xSubtitulo = margin + 2 + larguraLogo + 6;
-
       doc.setTextColor(255, 255, 255);
       doc.setFontSize(8);
       doc.setFont('helvetica', 'normal');
@@ -1214,13 +1140,13 @@
 
       y = 27;
 
-      // ===== DADOS =====
+      // DADOS
       doc.setFillColor(247, 249, 251);
-      doc.rect(margin, y, contentW, 18, 'F');
+      doc.rect(margin, y, contentW, 22, 'F');
 
       doc.setDrawColor(46, 139, 87);
       doc.setLineWidth(0.8);
-      doc.line(margin, y, margin + 3, y + 18);
+      doc.line(margin, y, margin + 3, y + 22);
       doc.line(margin, y, margin + 3, y);
 
       doc.setTextColor(100, 116, 139);
@@ -1233,10 +1159,12 @@
       doc.setFont('helvetica', 'bold');
       doc.text('Cipeiro:', margin + 4, y + 8.5);
       doc.text('Checklist:', margin + 4, y + 13);
+      doc.text('Contrato:', margin + 4, y + 17.5);
 
       doc.setFont('helvetica', 'normal');
       doc.text(limparTextoParaPDF(d.cipeiroNome || '—'), margin + 22, y + 8.5);
       doc.text(limparTextoParaPDF(d.checklistTitulo || '—'), margin + 22, y + 13);
+      doc.text(limparTextoParaPDF(d.contratoNome || 'Global'), margin + 22, y + 17.5);
 
       doc.setFont('helvetica', 'bold');
       doc.text('Local:', margin + 100, y + 8.5);
@@ -1261,9 +1189,9 @@
       doc.text(`${d.conforme} OK • ${d.naoConforme} NC`,
                pageW - margin - 4, y + 15, { align: 'right' });
 
-      y += 22;
+      y += 26;
 
-      // ===== ITENS =====
+      // ITENS
       doc.setTextColor(11, 18, 32);
       doc.setFontSize(9);
       doc.setFont('helvetica', 'bold');
@@ -1357,7 +1285,7 @@
         }
       });
 
-      // ===== FOTOS =====
+      // FOTOS
       if (temFotos) {
         const espacoNecessario = 22;
         if (y + espacoNecessario > limiteInferior) {
@@ -1426,7 +1354,7 @@
         }
       }
 
-      // ===== RODAPÉ =====
+      // RODAPÉ
       const totalPaginas = doc.internal.getNumberOfPages();
       for (let i = 1; i <= totalPaginas; i++) {
         doc.setPage(i);
@@ -1463,19 +1391,20 @@
 
   function novaInspecao() {
     cipeiroSelecionado = null;
+    contratoSelecionado = null;
     checklistSelecionado = null;
     respostas = {};
     fotos = [];
     ultimaInspecao = null;
     document.getElementById('userChip').style.display = 'none';
+    document.getElementById('checklistsList').innerHTML = '';
+    document.getElementById('checklistSubtitle').textContent = 'Escolha o modelo de inspeção';
     irParaEtapa(1);
   }
 
-  // ============ INIT ============
   (async function init() {
     log('Iniciando checklistsCIPEIROS.html...');
     await carregarCipeiros();
-    await carregarChecklists();
     setTimeout(() => document.getElementById('loadingOverlay').classList.add('hidden'), 400);
     log('✅ Pronto.');
   })();
