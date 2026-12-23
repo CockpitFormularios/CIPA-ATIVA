@@ -343,11 +343,13 @@
           <label>Cargo na CIPA <span>*</span></label>
           <select class="form-control" id="inputRole">
             <option value="">Selecione...</option>
-            <option value="Presidente">Presidente</option>
-            <option value="Vice-Presidente">Vice-Presidente</option>
-            <option value="Secretario">Secretário(a)</option>
-            <option value="Membro">Membro</option>
-            <option value="Suplente">Suplente</option>
+            <option value="presidente">Presidente</option>
+            <option value="vice-presidente">Vice-Presidente</option>
+            <option value="secretario">Secretário(a)</option>
+            <option value="titular">Titular</option>
+            <option value="suplente">Suplente</option>
+            <option value="suplente-presidente">Suplente - Presidente</option>
+            <option value="suplente-secretario">Suplente - Secretário</option>
           </select>
         </div>
         <div class="form-group">
@@ -417,6 +419,20 @@
       .map(n => n[0].toUpperCase()).join('');
   }
 
+  // ✅ Traduz o valor do banco para um label amigável
+  function labelCargo(role) {
+    const labels = {
+      'presidente': 'Presidente',
+      'vice-presidente': 'Vice-Presidente',
+      'secretario': 'Secretário(a)',
+      'titular': 'Titular',
+      'suplente': 'Suplente',
+      'suplente-presidente': 'Suplente - Presidente',
+      'suplente-secretario': 'Suplente - Secretário'
+    };
+    return labels[role] || role || '';
+  }
+
   async function verificarLogin() {
     const { data: { session } } = await db.auth.getSession();
     if (!session) { window.location.href = 'index.html'; return false; }
@@ -450,12 +466,10 @@
     if (error) { log('Erro contratos:', error); return; }
     contratos = data || [];
 
-    // select do modal
     const sel = document.getElementById('inputContrato');
     sel.innerHTML = '<option value="">Selecione o contrato...</option>' +
       contratos.map(c => `<option value="${c.id}">${escaparHtml(c.nome)}${c.codigo ? ' ('+escaparHtml(c.codigo)+')' : ''}</option>`).join('');
 
-    // filtro
     const filtro = document.getElementById('filtroContrato');
     const valorAtual = filtro.value;
     filtro.innerHTML = '<option value="todos">🏢 Todos os contratos</option>' +
@@ -542,7 +556,7 @@
         </div>
         <div class="membro-avatar">${fotoHtml}</div>
         <div class="membro-nome">${escaparHtml(m.name)}</div>
-        <div class="membro-cargo">${escaparHtml((m.role || '').replace('-', ' '))}</div>
+        <div class="membro-cargo">${escaparHtml(labelCargo(m.role))}</div>
         ${contrato ? `<div class="membro-contrato-badge">🏢 ${escaparHtml(contrato.nome)}</div>` : ''}
         ${m.sector ? `<div class="membro-info-row">📍 ${escaparHtml(m.sector)}</div>` : ''}
         ${m.matricula ? `<div class="membro-info-row">🆔 ${escaparHtml(m.matricula)}</div>` : ''}
