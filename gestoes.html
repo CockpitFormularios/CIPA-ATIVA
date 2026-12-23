@@ -277,8 +277,8 @@
     </div>
     <div class="modal-body">
       <div class="form-group">
-        <label>Nome da Gestão <span>*</span></label>
-        <input type="text" class="form-control" id="inputNome"
+        <label>Título da Gestão <span>*</span></label>
+        <input type="text" class="form-control" id="inputTitulo"
                placeholder="Ex: Gestão 2026, CIPA 2026/2027">
       </div>
       <div class="form-group">
@@ -286,6 +286,18 @@
         <select class="form-control" id="inputContrato">
           <option value="">Selecione o contrato...</option>
         </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Ano de Início <span>*</span></label>
+          <input type="number" class="form-control" id="inputAnoInicio"
+                 placeholder="2026" min="2000" max="2100">
+        </div>
+        <div class="form-group">
+          <label>Ano de Fim <span>*</span></label>
+          <input type="number" class="form-control" id="inputAnoFim"
+                 placeholder="2027" min="2000" max="2100">
+        </div>
       </div>
       <div class="form-row">
         <div class="form-group">
@@ -429,13 +441,14 @@
             ${vigor ? '● Em vigor' : '🔒 Encerrada'}
           </span>
         </div>
-        <h3>${escaparHtml(g.nome || 'Gestão sem nome')}</h3>
+        <h3>${escaparHtml(g.titulo || 'Gestão sem título')}</h3>
         ${contrato ? `<span class="gestao-contrato">🏢 ${escaparHtml(contrato.nome)}</span>` : ''}
         <div class="gestao-info">
+          ${g.ano_inicio ? `<span>📅 Período: <strong>${g.ano_inicio}${g.ano_fim ? ' / ' + g.ano_fim : ''}</strong></span>` : ''}
           ${g.data_inicio ? `<span>📅 Início: <strong>${new Date(g.data_inicio).toLocaleDateString('pt-BR')}</strong></span>` : ''}
           ${g.data_fim ? `<span>📅 Fim previsto: <strong>${new Date(g.data_fim).toLocaleDateString('pt-BR')}</strong></span>` : ''}
           ${g.encerrada_em ? `<span>🔒 Encerrada em: <strong>${new Date(g.encerrada_em).toLocaleString('pt-BR')}</strong></span>` : ''}
-          ${g.encerrada_por ? `<span>👤 Por: <strong>${escaparHtml(g.encerrada_por)}</strong></span>` : ''}
+          ${g.empresa ? `<span>🏭 Empresa: <strong>${escaparHtml(g.empresa)}</strong></span>` : ''}
         </div>
         <div class="gestao-footer">
           ${vigor
@@ -452,46 +465,53 @@
   function abrirModal(id = null) {
     const g = id ? gestoes.find(x => x.id === id) : null;
     document.getElementById('modalTitle').textContent = g ? 'Editar Gestão' : 'Nova Gestão da CIPA';
-    document.getElementById('inputNome').value = g?.nome || '';
+    document.getElementById('inputTitulo').value = g?.titulo || '';
     document.getElementById('inputContrato').value = g?.contrato_id || '';
+    document.getElementById('inputAnoInicio').value = g?.ano_inicio || new Date().getFullYear();
+    document.getElementById('inputAnoFim').value = g?.ano_fim || (new Date().getFullYear() + 1);
     document.getElementById('inputInicio').value = g?.data_inicio ? g.data_inicio.slice(0,10) : '';
     document.getElementById('inputFim').value = g?.data_fim ? g.data_fim.slice(0,10) : '';
     document.getElementById('inputObs').value = g?.observacoes || '';
     document.getElementById('editingId').value = g?.id || '';
     document.getElementById('modal').classList.add('open');
-    setTimeout(() => document.getElementById('inputNome').focus(), 100);
+    setTimeout(() => document.getElementById('inputTitulo').focus(), 100);
   }
   function fecharModal() { document.getElementById('modal').classList.remove('open'); }
 
   async function salvar() {
-    const nome = document.getElementById('inputNome').value.trim();
+    const titulo = document.getElementById('inputTitulo').value.trim();
     const contratoId = document.getElementById('inputContrato').value;
+    const anoInicio = parseInt(document.getElementById('inputAnoInicio').value);
+    const anoFim = parseInt(document.getElementById('inputAnoFim').value);
     const inicio = document.getElementById('inputInicio').value;
     const fim = document.getElementById('inputFim').value;
     const obs = document.getElementById('inputObs').value.trim();
     const id = document.getElementById('editingId').value;
 
-    if (!nome) { mostrarToast('⚠️ Digite o nome da gestão!', true); return; }
+    if (!titulo) { mostrarToast('⚠️ Digite o título da gestão!', true); return; }
     if (!contratoId) { mostrarToast('⚠️ Selecione o contrato!', true); return; }
+    if (!anoInicio || !anoFim) { mostrarToast('⚠️ Preencha os anos!', true); return; }
 
     const btn = document.getElementById('btnSalvar');
     btn.disabled = true; btn.textContent = '⏳ Salvando...';
 
     try {
       const dados = {
-        nome: nome,
+        titulo: titulo,
         contrato_id: contratoId,
+        ano_inicio: anoInicio,
+        ano_fim: anoFim,
         data_inicio: inicio ? new Date(inicio + 'T12:00:00').toISOString() : null,
         data_fim: fim ? new Date(fim + 'T12:00:00').toISOString() : null,
-        observacoes: obs || null,
-        updated_at: new Date().toISOString()
+        observacoes: obs || null
       };
 
       let error;
       if (id) {
         ({ error } = await db.from('gestoes').update(dados).eq('id', id));
       } else {
-        dados.em_vigor = false;   // começa desativada; ativa depois
+        dados.em_vigor = false;
+        dados.created_by = usuario.id;
         ({ error } = await db.from('gestoes').insert([dados]));
       }
       if (error) throw error;
@@ -511,14 +531,16 @@
     const g = gestoes.find(x => x.id === id);
     if (!g) return;
 
-    // Verifica se já existe gestão em vigor no mesmo contrato
     const { data: existentes } = await db.from('gestoes')
-      .select('id, nome').eq('contrato_id', g.contrato_id).eq('em_vigor', true);
+      .select('id, titulo').eq('contrato_id', g.contrato_id).eq('em_vigor', true);
 
     if (existentes && existentes.length > 0 && existentes[0].id !== id) {
-      if (!confirm(`Já existe a gestão "${existentes[0].nome}" em vigor neste contrato.\n\nDeseja encerrá-la e ativar esta?`)) return;
-      await db.from('gestoes').update({ em_vigor: false, encerrada_em: new Date().toISOString() })
-        .eq('id', existentes[0].id);
+      if (!confirm(`Já existe a gestão "${existentes[0].titulo}" em vigor neste contrato.\n\nDeseja encerrá-la e ativar esta?`)) return;
+      await db.from('gestoes').update({
+        em_vigor: false,
+        encerrada_em: new Date().toISOString(),
+        encerrada_por: usuario.id
+      }).eq('id', existentes[0].id);
     }
 
     const { error } = await db.from('gestoes').update({
@@ -537,27 +559,17 @@
     const g = gestoes.find(x => x.id === id);
     if (!g) return;
 
-    const motivo = prompt(`Encerrar a gestão "${g.nome}"?\n\nMotivo (opcional):`);
+    const motivo = prompt(`Encerrar a gestão "${g.titulo}"?\n\nMotivo (opcional):`);
     if (motivo === null) return;
 
     try {
-      // Usa a RPC se existir (faz snapshot + arquiva inspeções); senão, só atualiza
-      const { error: errRpc } = await db.rpc('encerrar_cipa_contrato', {
-        p_contrato_id: g.contrato_id,
-        p_motivo: motivo || null,
-        p_encerrada_por: usuario.nome
-      });
-
-      if (errRpc) {
-        // Fallback: só encerra a gestão
-        const { error } = await db.from('gestoes').update({
-          em_vigor: false,
-          encerrada_em: new Date().toISOString(),
-          encerrada_por: usuario.nome,
-          motivo_encerramento: motivo || null
-        }).eq('id', id);
-        if (error) throw error;
-      }
+      const { error } = await db.from('gestoes').update({
+        em_vigor: false,
+        encerrada_em: new Date().toISOString(),
+        encerrada_por: usuario.id,
+        motivo_encerramento: motivo || null
+      }).eq('id', id);
+      if (error) throw error;
 
       mostrarToast('🔒 Gestão encerrada!');
       await carregarGestoes();
