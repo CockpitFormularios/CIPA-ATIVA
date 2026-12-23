@@ -549,7 +549,7 @@
   }
 
   function iniciais(nome) {
-    return nome.split(' ').filter(Boolean).slice(0, 2)
+    return (nome || '').split(' ').filter(Boolean).slice(0, 2)
       .map(n => n[0].toUpperCase()).join('');
   }
 
@@ -561,6 +561,20 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  // ✅ Traduz o valor do banco para um label amigável
+  function labelCargo(role) {
+    const labels = {
+      'presidente': 'Presidente',
+      'vice-presidente': 'Vice-Presidente',
+      'secretario': 'Secretário(a)',
+      'titular': 'Titular',
+      'suplente': 'Suplente',
+      'suplente-presidente': 'Suplente - Presidente',
+      'suplente-secretario': 'Suplente - Secretário'
+    };
+    return labels[role] || role || '';
   }
 
   function irParaEtapa(n) {
@@ -632,7 +646,7 @@
       btn.innerHTML = `
         <div class="cipeiro-avatar">${fotoHtml}</div>
         <div class="cipeiro-nome">${escaparHtml(c.name)}</div>
-        <div class="cipeiro-cargo">${escaparHtml((c.role || '').replace('-', ' '))}</div>
+        <div class="cipeiro-cargo">${escaparHtml(labelCargo(c.role))}</div>
         ${contratoNome ? `<div class="cipeiro-contrato">🏢 ${escaparHtml(contratoNome)}</div>` : ''}
       `;
       grid.appendChild(btn);
