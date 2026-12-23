@@ -7,8 +7,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="32x32" href="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/icone-app.png">
 <link rel="shortcut icon" href="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/icone-app.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
   :root {
     --green-900:#0a1f13; --green-800:#0d2818; --green-700:#1e5f3f;
     --green-600:#2e8b57; --green-500:#3fb878; --green-100:#e8f5ed;
@@ -18,6 +19,7 @@
     --border:#e5eaf0; --border-strong:#cbd5e1;
     --danger:#e11d48; --danger-soft:#fee2e2;
     --success:#10b981; --success-soft:#d1fae5;
+    --info:#3b82f6; --info-soft:#dbeafe;
     --shadow-sm:0 2px 6px rgba(15,23,42,0.05);
     --shadow-md:0 6px 18px rgba(15,23,42,0.08);
     --radius:14px; --radius-lg:20px;
@@ -33,10 +35,7 @@
   .loading-logo { width:130px; height:130px; object-fit:contain;
     animation:pulse-logo 1.5s ease-in-out infinite;
     filter:drop-shadow(0 8px 30px rgba(255,201,60,0.5)); }
-  @keyframes pulse-logo {
-    0%,100% { transform:scale(1); opacity:1; }
-    50% { transform:scale(1.12); opacity:.85; }
-  }
+  @keyframes pulse-logo { 0%,100%{transform:scale(1);opacity:1;} 50%{transform:scale(1.12);opacity:.85;} }
 
   .sidebar { width:268px;
     background:linear-gradient(180deg,var(--green-900) 0%,var(--green-800) 100%);
@@ -61,8 +60,9 @@
     align-items:center; gap:10px; padding-left:8px; }
   .avatar-sm { width:38px; height:38px; border-radius:50%;
     background:linear-gradient(135deg,var(--green-500),var(--green-600));
-    display:flex; align-items:center; justify-content:center; font-weight:700;
-    font-size:13px; flex-shrink:0; overflow:hidden; }
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:13px; flex-shrink:0; overflow:hidden; }
+  .avatar-sm img { width:100%; height:100%; object-fit:cover; }
   .sidebar-footer .info { flex:1; min-width:0; }
   .sidebar-footer .info small { display:block; color:rgba(255,255,255,0.5); font-size:11px; }
   .sidebar-footer .info strong { font-size:13px; font-weight:600; display:block;
@@ -100,6 +100,9 @@
   .btn-danger { background:rgba(225,29,72,0.08); color:var(--danger);
     border:1.5px solid rgba(225,29,72,0.2); }
   .btn-danger:hover { background:var(--danger); color:#fff; }
+  .btn-warning { background:rgba(245,158,11,0.1); color:#b45309;
+    border:1.5px solid rgba(245,158,11,0.3); }
+  .btn-warning:hover { background:#f59e0b; color:#fff; }
   .btn-sm { padding:8px 14px; font-size:12px; border-radius:9px; }
   .btn:disabled { opacity:.5; cursor:not-allowed; }
 
@@ -112,7 +115,7 @@
   .contrato-card::before { content:''; position:absolute; top:0; left:0;
     width:100%; height:5px; background:linear-gradient(90deg,var(--green-600),var(--green-500)); }
   .contrato-card.inativo::before { background:linear-gradient(90deg,#94a3b8,#cbd5e1); }
-  .contrato-card.inativo { opacity:0.75; }
+  .contrato-card.inativo { opacity:0.85; }
   .contrato-card:hover { transform:translateY(-4px);
     box-shadow:0 16px 36px rgba(15,23,42,0.1); }
   .contrato-card-header { display:flex; justify-content:space-between;
@@ -138,9 +141,11 @@
     font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:20px; }
   .contrato-status.ativo { background:var(--success-soft); color:#047857; }
   .contrato-status.inativo { background:var(--bg-alt); color:var(--text-soft); }
+  .contrato-status.cipa-encerrada { background:var(--warning-soft,#fef3c7); color:#b45309; }
   .contrato-footer { display:flex; justify-content:space-between;
     align-items:center; padding-top:16px; border-top:1px solid var(--border);
-    margin-top:auto; font-size:12px; color:var(--text-soft); }
+    margin-top:auto; font-size:12px; color:var(--text-soft); gap:8px; flex-wrap:wrap; }
+  .contrato-footer-btns { display:flex; gap:6px; flex-wrap:wrap; }
 
   .empty-state { background:linear-gradient(135deg,#fff,#fbfdff);
     border:2px dashed var(--border-strong); border-radius:var(--radius-lg);
@@ -160,6 +165,7 @@
     box-shadow:0 30px 80px rgba(11,18,32,0.35);
     animation:slideUp .35s cubic-bezier(0.4,0,0.2,1);
     max-height:92vh; overflow-y:auto; }
+  .modal.wide { max-width:1000px; }
   @keyframes slideUp { from { opacity:0; transform:translateY(30px) scale(0.98); }
     to { opacity:1; transform:translateY(0) scale(1); } }
   .modal-header { padding:24px 28px; border-bottom:1.5px solid var(--border);
@@ -173,7 +179,8 @@
   .modal-body { padding:28px; }
   .modal-footer { padding:20px 28px; border-top:1.5px solid var(--border);
     display:flex; justify-content:flex-end; gap:10px;
-    background:linear-gradient(180deg,#fafbfc,#f5f7fa); border-radius:0 0 22px 22px; }
+    background:linear-gradient(180deg,#fafbfc,#f5f7fa); border-radius:0 0 22px 22px;
+    position:sticky; bottom:0; }
 
   .form-group { margin-bottom:18px; }
   .form-group label { display:block; font-size:12.5px; font-weight:700;
@@ -191,6 +198,66 @@
   .form-check input[type="checkbox"] { width:18px; height:18px; cursor:pointer;
     accent-color:var(--green-600); }
   .form-check label { margin:0; cursor:pointer; font-size:13.5px; font-weight:600; }
+  textarea.form-control { resize:vertical; min-height:80px; font-family:inherit; }
+
+  /* RELATÓRIO */
+  .rel-header { background:linear-gradient(135deg,var(--green-900),var(--green-700));
+    color:#fff; padding:20px 24px; border-radius:14px; margin-bottom:20px;
+    display:flex; align-items:center; gap:14px; }
+  .rel-header-icon { width:56px; height:56px; border-radius:14px;
+    background:linear-gradient(135deg,var(--yellow),var(--yellow-dark));
+    display:flex; align-items:center; justify-content:center; font-size:28px;
+    color:var(--green-900); flex-shrink:0; }
+  .rel-header h2 { font-size:20px; font-weight:800; margin-bottom:3px; }
+  .rel-header p { font-size:12.5px; color:rgba(255,255,255,0.8); }
+
+  .rel-info-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr));
+    gap:12px; margin-bottom:20px; }
+  .rel-info { padding:12px 14px; border-radius:11px; background:var(--bg);
+    border:1.5px solid var(--border); }
+  .rel-info .lbl { font-size:10px; font-weight:700; text-transform:uppercase;
+    color:var(--text-soft); letter-spacing:0.4px; margin-bottom:4px; }
+  .rel-info .val { font-size:13px; font-weight:800; }
+
+  .rel-section-title { font-size:14px; font-weight:800; color:var(--green-700);
+    text-transform:uppercase; letter-spacing:0.6px; margin:24px 0 12px;
+    display:flex; align-items:center; gap:8px; }
+  .rel-section-title::before { content:''; width:4px; height:16px;
+    background:linear-gradient(180deg,var(--green-600),var(--green-500));
+    border-radius:4px; }
+
+  .rel-membro { display:flex; align-items:center; gap:12px; padding:12px;
+    background:var(--bg); border-radius:11px; margin-bottom:8px;
+    border:1.5px solid var(--border); }
+  .rel-membro-avatar { width:42px; height:42px; border-radius:50%;
+    background:linear-gradient(135deg,var(--green-500),var(--green-700));
+    display:flex; align-items:center; justify-content:center; color:#fff;
+    font-weight:800; font-size:15px; overflow:hidden; flex-shrink:0; }
+  .rel-membro-avatar img { width:100%; height:100%; object-fit:cover; }
+  .rel-membro-info { flex:1; min-width:0; }
+  .rel-membro-info h4 { font-size:13.5px; font-weight:800; margin-bottom:2px; }
+  .rel-membro-info p { font-size:11.5px; color:var(--text-soft); }
+  .rel-membro-stats { text-align:right; flex-shrink:0; }
+  .rel-membro-stats .num { font-size:16px; font-weight:800; color:var(--green-700); }
+  .rel-membro-stats .lbl { font-size:9.5px; font-weight:700; text-transform:uppercase;
+    color:var(--text-soft); letter-spacing:0.3px; }
+
+  .rel-insp { padding:12px 14px; background:var(--bg); border-radius:11px;
+    margin-bottom:8px; border:1.5px solid var(--border);
+    border-left:4px solid var(--green-600); }
+  .rel-insp-head { display:flex; justify-content:space-between; align-items:flex-start;
+    gap:10px; margin-bottom:6px; }
+  .rel-insp-titulo { font-size:13px; font-weight:800; flex:1; }
+  .rel-insp-pct { font-size:14px; font-weight:800; flex-shrink:0; }
+  .rel-insp-pct.ok { color:#047857; }
+  .rel-insp-pct.warn { color:#b45309; }
+  .rel-insp-pct.bad { color:#991b1b; }
+  .rel-insp-meta { font-size:11.5px; color:var(--text-soft);
+    display:flex; gap:10px; flex-wrap:wrap; }
+
+  .rel-empty { text-align:center; padding:24px; color:var(--text-soft);
+    font-size:13px; background:var(--bg); border-radius:11px;
+    border:1.5px dashed var(--border); }
 
   .toast { position:fixed; bottom:30px; left:50%;
     transform:translateX(-50%) translateY(120px); background:var(--green-900);
@@ -250,7 +317,7 @@
 <main class="main">
   <div class="topbar">
     <h2>Contratos
-      <span>Gerencie os contratos da empresa — cada um tem sua própria CIPA</span>
+      <span>Gerencie os contratos, encerre CIPAs e consulte relatórios históricos</span>
     </h2>
     <div class="topbar-actions">
       <button class="btn btn-gold" onclick="abrirModal()">➕ Novo Contrato</button>
@@ -268,6 +335,7 @@
   </div>
 </main>
 
+<!-- MODAL NOVO/EDITAR CONTRATO -->
 <div class="modal-overlay" id="modal">
   <div class="modal">
     <div class="modal-header">
@@ -298,6 +366,74 @@
   </div>
 </div>
 
+<!-- MODAL ENCERRAR CIPA -->
+<div class="modal-overlay" id="modalEncerrar">
+  <div class="modal">
+    <div class="modal-header" style="background:linear-gradient(135deg,#fef3c7,#fff);">
+      <h3 style="color:#b45309;">🔒 Encerrar CIPA</h3>
+      <button class="close-btn" onclick="fecharModalEncerrar()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="text-align:center; margin-bottom:20px;">
+        <div style="width:76px; height:76px; margin:0 auto 16px;
+          background:linear-gradient(135deg,#fef3c7,#fde68a); border-radius:50%;
+          display:flex; align-items:center; justify-content:center; font-size:36px;">🔒</div>
+        <h4 style="font-size:17px; font-weight:800; margin-bottom:8px;">
+          Encerrar a CIPA deste contrato?
+        </h4>
+        <p style="font-size:13px; color:var(--text-soft); line-height:1.5;">
+          Você está encerrando a CIPA do contrato <strong id="encerrarContratoNome">—</strong>.
+        </p>
+      </div>
+
+      <div style="background:var(--warning-soft,#fef3c7); padding:14px 16px;
+        border-radius:11px; margin-bottom:16px; font-size:12.5px; line-height:1.5;
+        border-left:4px solid #f59e0b; color:#78350f;">
+        <strong>O que acontecerá:</strong><br>
+        • Todas as inspeções realizadas serão <strong>arquivadas</strong> (saem do dashboard e da lista de inspeções).<br>
+        • Será gerado um <strong>relatório permanente</strong> na aba Contratos com todos os membros e inspeções.<br>
+        • O contrato poderá receber uma <strong>nova CIPA</strong> depois.
+      </div>
+
+      <div class="form-group">
+        <label>Motivo do encerramento</label>
+        <textarea class="form-control" id="inputMotivo" placeholder="Ex: Fim do contrato, troca de gestão, etc."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Confirmar <span>*</span></label>
+        <input type="text" class="form-control" id="inputConfirmar" placeholder="Digite ENCERRAR"
+               style="text-align:center; font-weight:700; letter-spacing:2px; text-transform:uppercase;"
+               oninput="verificarConfirmarEncerrar()">
+      </div>
+
+      <input type="hidden" id="encerrarContratoId">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="fecharModalEncerrar()">Cancelar</button>
+      <button class="btn btn-warning" id="btnConfirmarEncerrar"
+              onclick="confirmarEncerrar()" disabled>
+        🔒 Encerrar CIPA
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL RELATÓRIO -->
+<div class="modal-overlay" id="modalRelatorio">
+  <div class="modal wide">
+    <div class="modal-header">
+      <h3 id="relModalTitle">Relatório de Encerramento</h3>
+      <button class="close-btn" onclick="fecharModalRelatorio()">✕</button>
+    </div>
+    <div class="modal-body" id="relModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="fecharModalRelatorio()">Fechar</button>
+      <button class="btn btn-gold" onclick="baixarRelatorioPDF()">📄 Baixar PDF</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -306,15 +442,18 @@
   const SUPABASE_KEY = 'sb_publishable_kNF6eX_67yzNGWIyjwZvOw_0__qWSMW';
   const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 </script>
-
 <script>
   let usuario = null;
   let contratos = [];
+  let gestoesEmVigor = {};   // { contrato_id: gestao }
+  let relatorios = [];        // todos os relatórios
+  let relatorioAtual = null;
+  let contratoEncerrar = null;
 
   const log = (...a) => console.log('🏢 [CONTRATOS]', ...a);
 
   let toastTimer;
-  function mostrarToast(msg, erro=false) {
+  function mostrarToast(msg, erro = false) {
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.classList.toggle('error', erro);
@@ -322,13 +461,24 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
   }
-
   function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
-
   function escaparHtml(s) {
     if (s == null) return '';
     return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
       .replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function iniciais(nome) {
+    return (nome || '').split(' ').filter(Boolean).slice(0,2)
+      .map(n => n[0].toUpperCase()).join('');
+  }
+  function labelCargo(role) {
+    const labels = {
+      'presidente':'Presidente', 'vice-presidente':'Vice-Presidente',
+      'secretario':'Secretário(a)', 'titular':'Titular', 'suplente':'Suplente',
+      'suplente-presidente':'Suplente - Presidente',
+      'suplente-secretario':'Suplente - Secretário'
+    };
+    return labels[role] || role || '';
   }
 
   async function verificarLogin() {
@@ -338,19 +488,16 @@
       nome: (session.user.email || 'user').split('@')[0] };
     return true;
   }
-
   function aplicarUsuario() {
     if (!usuario) return;
-    const iniciais = usuario.nome.split(/[\s._-]+/).filter(Boolean).slice(0,2)
-      .map(n => n[0].toUpperCase()).join('');
+    const ini = iniciais(usuario.nome);
     const el = document.getElementById('userAvatar');
-    if (iniciais) el.textContent = iniciais;
+    if (ini) el.textContent = ini;
     else el.innerHTML = `<img src="https://rvtquhqeivrhcdoreghu.supabase.co/storage/v1/object/public/cipa-branding/icone-app.png" style="width:70%;height:70%;object-fit:contain;">`;
     document.getElementById('userName').textContent =
       usuario.nome.charAt(0).toUpperCase() + usuario.nome.slice(1);
     document.getElementById('userRole').textContent = '🔑 SESMT';
   }
-
   async function fazerLogout() {
     if (!confirm('Deseja sair do sistema?')) return;
     await db.auth.signOut();
@@ -358,11 +505,23 @@
     window.location.href = 'index.html';
   }
 
+  // ============ CARREGAR DADOS ============
   async function carregar() {
-    const { data, error } = await db.from('contratos').select('*')
+    const { data: dataContratos, error: e1 } = await db.from('contratos').select('*')
       .order('ativo', { ascending: false }).order('nome', { ascending: true });
-    if (error) { log(error); mostrarToast('❌ ' + error.message, true); return; }
-    contratos = data || [];
+    if (e1) { log(e1); mostrarToast('❌ ' + e1.message, true); return; }
+    contratos = dataContratos || [];
+
+    // Gestões em vigor
+    const { data: gestoes } = await db.from('gestoes').select('*').eq('em_vigor', true);
+    gestoesEmVigor = {};
+    (gestoes || []).forEach(g => { if (g.contrato_id) gestoesEmVigor[g.contrato_id] = g; });
+
+    // Relatórios de encerramento
+    const { data: rels } = await db.from('relatorios_encerramento').select('*')
+      .order('encerrada_em', { ascending: false });
+    relatorios = rels || [];
+
     renderizar();
   }
 
@@ -370,15 +529,19 @@
     const grid = document.getElementById('grid');
     const empty = document.getElementById('emptyState');
     if (contratos.length === 0) {
-      grid.innerHTML = '';
-      grid.style.display = 'none';
+      grid.innerHTML = ''; grid.style.display = 'none';
       empty.style.display = 'block';
       return;
     }
-    empty.style.display = 'none';
-    grid.style.display = 'grid';
+    empty.style.display = 'none'; grid.style.display = 'grid';
     grid.innerHTML = '';
+
     contratos.forEach(c => {
+      const gestao = gestoesEmVigor[c.id];
+      const temCipa = !!gestao;
+      const relsDoContrato = relatorios.filter(r => r.contrato_id === c.id);
+      const temRelatorio = relsDoContrato.length > 0;
+
       const card = document.createElement('div');
       card.className = 'contrato-card' + (c.ativo ? '' : ' inativo');
       card.innerHTML = `
@@ -391,19 +554,31 @@
         </div>
         ${c.codigo ? `<span class="contrato-codigo">${escaparHtml(c.codigo)}</span>` : ''}
         <h3>${escaparHtml(c.nome)}</h3>
-        <div style="margin-top:8px;">
+        <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
           <span class="contrato-status ${c.ativo ? 'ativo' : 'inativo'}">
             ${c.ativo ? '● Ativo' : '○ Inativo'}
           </span>
+          ${temCipa
+            ? `<span class="contrato-status ativo">👥 CIPA em vigor</span>`
+            : `<span class="contrato-status cipa-encerrada">🔒 CIPA encerrada</span>`}
         </div>
         <div class="contrato-footer">
           <span>Criado em ${new Date(c.created_at).toLocaleDateString('pt-BR')}</span>
+          <div class="contrato-footer-btns">
+            ${temCipa
+              ? `<button class="btn btn-warning btn-sm" onclick="abrirModalEncerrar('${c.id}')">🔒 Encerrar CIPA</button>`
+              : ''}
+            ${temRelatorio
+              ? `<button class="btn btn-primary btn-sm" onclick="abrirRelatorio('${relsDoContrato[0].id}')">📄 Relatório (${relsDoContrato.length})</button>`
+              : ''}
+          </div>
         </div>
       `;
       grid.appendChild(card);
     });
   }
 
+  // ============ CRUD CONTRATO ============
   function abrirModal(id = null) {
     const c = id ? contratos.find(x => x.id === id) : null;
     document.getElementById('modalTitle').textContent = c ? 'Editar Contrato' : 'Novo Contrato';
@@ -414,7 +589,6 @@
     document.getElementById('modal').classList.add('open');
     setTimeout(() => document.getElementById('inputNome').focus(), 100);
   }
-
   function fecharModal() { document.getElementById('modal').classList.remove('open'); }
 
   async function salvar() {
@@ -422,7 +596,6 @@
     const codigo = document.getElementById('inputCodigo').value.trim();
     const ativo = document.getElementById('inputAtivo').checked;
     const id = document.getElementById('editingId').value;
-
     if (!nome) { mostrarToast('⚠️ Digite o nome do contrato!', true); return; }
 
     const btn = document.getElementById('btnSalvar');
@@ -433,7 +606,6 @@
       let error;
       if (id) ({ error } = await db.from('contratos').update(dados).eq('id', id));
       else ({ error } = await db.from('contratos').insert([dados]));
-
       if (error) throw error;
       fecharModal();
       mostrarToast(id ? '✅ Contrato atualizado!' : '✅ Contrato criado!');
@@ -449,27 +621,406 @@
   async function excluir(id) {
     const c = contratos.find(x => x.id === id);
     if (!c) return;
-
-    // Conta vínculos
-    const [{ count: nGest }, { count: nMem }, { count: nInsp }] = await Promise.all([
-      db.from('gestoes').select('*', { count: 'exact', head: true }).eq('contrato_id', id),
-      db.from('members').select('*', { count: 'exact', head: true }).eq('contrato_id', id),
-      db.from('inspecoes').select('*', { count: 'exact', head: true }).eq('contrato_id', id),
-    ]);
-
-    if ((nGest||0) + (nMem||0) + (nInsp||0) > 0) {
-      if (!confirm(`⚠️ "${c.nome}" possui ${nGest||0} gestão(ões), ${nMem||0} membro(s) e ${nInsp||0} inspeção(ões).\n\nAo excluir, esses registros ficarão ÓRFÃOS (contrato_id = null).\n\nDeseja continuar?`)) return;
-    } else {
-      if (!confirm(`Excluir o contrato "${c.nome}"?`)) return;
-    }
-
+    if (!confirm(`Excluir o contrato "${c.nome}"?`)) return;
     try {
       const { error } = await db.from('contratos').delete().eq('id', id);
       if (error) throw error;
       mostrarToast('🗑️ Contrato excluído.');
       await carregar();
+    } catch (err) { mostrarToast('❌ ' + err.message, true); }
+  }
+
+  // ============ ENCERRAR CIPA ============
+  function abrirModalEncerrar(contratoId) {
+    const c = contratos.find(x => x.id === contratoId);
+    if (!c) return;
+    contratoEncerrar = c;
+    document.getElementById('encerrarContratoNome').textContent = c.nome;
+    document.getElementById('encerrarContratoId').value = c.id;
+    document.getElementById('inputMotivo').value = '';
+    document.getElementById('inputConfirmar').value = '';
+    document.getElementById('btnConfirmarEncerrar').disabled = true;
+    document.getElementById('modalEncerrar').classList.add('open');
+  }
+  function fecharModalEncerrar() {
+    document.getElementById('modalEncerrar').classList.remove('open');
+    contratoEncerrar = null;
+  }
+  function verificarConfirmarEncerrar() {
+    const v = document.getElementById('inputConfirmar').value.trim().toUpperCase();
+    document.getElementById('btnConfirmarEncerrar').disabled = v !== 'ENCERRAR';
+  }
+
+  async function confirmarEncerrar() {
+    if (!contratoEncerrar) return;
+    const motivo = document.getElementById('inputMotivo').value.trim();
+    const btn = document.getElementById('btnConfirmarEncerrar');
+    btn.disabled = true; btn.textContent = '⏳ Encerrando...';
+
+    try {
+      const { data, error } = await db.rpc('encerrar_cipa_contrato', {
+        p_contrato_id: contratoEncerrar.id,
+        p_motivo: motivo || null,
+        p_encerrada_por: usuario.nome
+      });
+      if (error) throw error;
+
+      fecharModalEncerrar();
+      mostrarToast('🔒 CIPA encerrada! Relatório gerado.');
+      await carregar();
     } catch (err) {
-      mostrarToast('❌ ' + err.message, true);
+      log('Erro encerrar:', err);
+      mostrarToast('❌ ' + (err.message || 'Erro'), true);
+      btn.disabled = false; btn.textContent = '🔒 Encerrar CIPA';
+    }
+  }
+
+  // ============ RELATÓRIO ============
+  async function abrirRelatorio(relatorioId) {
+    const { data, error } = await db.from('relatorios_encerramento')
+      .select('*').eq('id', relatorioId).maybeSingle();
+    if (error || !data) { mostrarToast('❌ Relatório não encontrado', true); return; }
+
+    relatorioAtual = data;
+    const snap = data.snapshot || {};
+    const gestao = snap.gestao || {};
+    const contrato = snap.contrato || {};
+    const membros = snap.membros || [];
+    const inspecoes = snap.inspecoes || [];
+
+    document.getElementById('relModalTitle').textContent = data.titulo || 'Relatório de Encerramento';
+
+    // Agrupa inspeções por cipeiro
+    const inspPorCipeiro = {};
+    inspecoes.forEach(i => {
+      const nome = i.cipeiro_nome || 'Sem nome';
+      if (!inspPorCipeiro[nome]) inspPorCipeiro[nome] = [];
+      inspPorCipeiro[nome].push(i);
+    });
+
+    const body = document.getElementById('relModalBody');
+    body.innerHTML = `
+      <div class="rel-header">
+        <div class="rel-header-icon">📄</div>
+        <div>
+          <h2>${escaparHtml(contrato.nome || 'Contrato')}</h2>
+          <p>Relatório de encerramento da CIPA ${contrato.codigo ? '• ' + escaparHtml(contrato.codigo) : ''}</p>
+        </div>
+      </div>
+
+      <div class="rel-info-grid">
+        <div class="rel-info">
+          <div class="lbl">Encerrada em</div>
+          <div class="val">${new Date(data.encerrada_em).toLocaleString('pt-BR')}</div>
+        </div>
+        <div class="rel-info">
+          <div class="lbl">Encerrada por</div>
+          <div class="val">${escaparHtml(data.encerrada_por || '—')}</div>
+        </div>
+        <div class="rel-info">
+          <div class="lbl">Membros</div>
+          <div class="val">${membros.length}</div>
+        </div>
+        <div class="rel-info">
+          <div class="lbl">Inspeções</div>
+          <div class="val">${inspecoes.length}</div>
+        </div>
+        <div class="rel-info">
+          <div class="lbl">Gestão</div>
+          <div class="val">${escaparHtml(gestao.nome || '—')}</div>
+        </div>
+        ${data.motivo ? `
+          <div class="rel-info" style="grid-column:1/-1;">
+            <div class="lbl">Motivo</div>
+            <div class="val" style="font-weight:600; font-size:12.5px;">${escaparHtml(data.motivo)}</div>
+          </div>
+        ` : ''}
+      </div>
+
+      <div class="rel-section-title">👥 Membros da CIPA encerrada</div>
+      ${membros.length === 0 ? `<div class="rel-empty">Nenhum membro registrado nesta gestão.</div>` : ''}
+      <div id="relMembrosList"></div>
+
+      <div class="rel-section-title">🔍 Inspeções realizadas</div>
+      ${inspecoes.length === 0 ? `<div class="rel-empty">Nenhuma inspeção registrada nesta gestão.</div>` : ''}
+      <div id="relInspecoesList"></div>
+    `;
+
+    // Renderiza membros
+    const membrosList = document.getElementById('relMembrosList');
+    membros.forEach(m => {
+      const inps = inspPorCipeiro[m.name] || [];
+      const fotoHtml = m.photo_url
+        ? `<img src="${m.photo_url}">`
+        : iniciais(m.name);
+
+      const div = document.createElement('div');
+      div.className = 'rel-membro';
+      div.innerHTML = `
+        <div class="rel-membro-avatar">${fotoHtml}</div>
+        <div class="rel-membro-info">
+          <h4>${escaparHtml(m.name)}</h4>
+          <p>${escaparHtml(labelCargo(m.role))}${m.sector ? ' • ' + escaparHtml(m.sector) : ''}</p>
+        </div>
+        <div class="rel-membro-stats">
+          <div class="num">${inps.length}</div>
+          <div class="lbl">Inspeções</div>
+        </div>
+      `;
+      membrosList.appendChild(div);
+    });
+
+    // Renderiza inspeções agrupadas por cipeiro
+    const inspList = document.getElementById('relInspecoesList');
+    Object.entries(inspPorCipeiro).forEach(([nomeCipeiro, lista]) => {
+      const titulo = document.createElement('div');
+      titulo.style.cssText = 'font-size:12.5px; font-weight:800; color:var(--text-soft); margin:12px 0 8px;';
+      titulo.textContent = `👤 ${nomeCipeiro} (${lista.length})`;
+      inspList.appendChild(titulo);
+
+      lista.forEach(i => {
+        const pct = parseFloat(i.percentual_conformidade || 0);
+        const clsPct = pct >= 90 ? 'ok' : pct >= 70 ? 'warn' : 'bad';
+        const div = document.createElement('div');
+        div.className = 'rel-insp';
+        div.innerHTML = `
+          <div class="rel-insp-head">
+            <div class="rel-insp-titulo">${escaparHtml(i.checklist_titulo || 'Inspeção')}</div>
+            <div class="rel-insp-pct ${clsPct}">${pct.toFixed(0)}%</div>
+          </div>
+          <div class="rel-insp-meta">
+            📍 ${escaparHtml(i.local_inspecionado || '—')}
+            • 📅 ${new Date(i.created_at).toLocaleDateString('pt-BR')}
+            • ✅ ${i.total_conformes || 0} / ❌ ${i.total_nao_conformes || 0}
+          </div>
+        `;
+        inspList.appendChild(div);
+      });
+    });
+
+    document.getElementById('modalRelatorio').classList.add('open');
+  }
+
+  function fecharModalRelatorio() {
+    document.getElementById('modalRelatorio').classList.remove('open');
+    relatorioAtual = null;
+  }
+
+  // ============ PDF DO RELATÓRIO ============
+  function limparTextoParaPDF(txt) {
+    if (!txt) return '';
+    return String(txt).replace(/[\u{1F300}-\u{1FAFF}]/gu,'')
+      .replace(/[\u{2600}-\u{27BF}]/gu,'').replace(/[\u{1F000}-\u{1F2FF}]/gu,'')
+      .replace(/[\u{FE00}-\u{FE0F}]/gu,'').trim();
+  }
+
+  async function baixarRelatorioPDF() {
+    if (!relatorioAtual) return;
+    const d = relatorioAtual;
+    const snap = d.snapshot || {};
+    const gestao = snap.gestao || {};
+    const contrato = snap.contrato || {};
+    const membros = snap.membros || [];
+    const inspecoes = snap.inspecoes || [];
+
+    try {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit:'mm', format:'a4' });
+      const pageW = 210, pageH = 297, margin = 10;
+      const contentW = pageW - margin * 2;
+      const limiteInferior = pageH - 12;
+      let y = 0;
+
+      // Cabeçalho
+      doc.setFillColor(13, 40, 24);
+      doc.rect(0, 0, pageW, 26, 'F');
+      doc.setTextColor(255,255,255);
+      doc.setFont('helvetica','bold');
+      doc.setFontSize(14);
+      doc.text('RELATORIO DE ENCERRAMENTO DA CIPA', margin, 12);
+      doc.setFontSize(9);
+      doc.setFont('helvetica','normal');
+      doc.text(limparTextoParaPDF(contrato.nome || 'Contrato'), margin, 19);
+      doc.setFontSize(7);
+      doc.text(`Emitido em: ${new Date().toLocaleString('pt-BR')}`, pageW - margin, 12, { align:'right' });
+
+      y = 32;
+
+      // Dados gerais
+      doc.setFillColor(247, 249, 251);
+      doc.rect(margin, y, contentW, 30, 'F');
+      doc.setDrawColor(46, 139, 87);
+      doc.setLineWidth(0.8);
+      doc.line(margin, y, margin + 3, y + 30);
+      doc.line(margin, y, margin + 3, y);
+
+      doc.setTextColor(100, 116, 139);
+      doc.setFontSize(6.5);
+      doc.setFont('helvetica','bold');
+      doc.text('INFORMACOES DO ENCERRAMENTO', margin + 5, y + 4);
+
+      doc.setTextColor(11, 18, 32);
+      doc.setFontSize(8.5);
+      doc.setFont('helvetica','bold');
+      doc.text('Contrato:', margin + 5, y + 10);
+      doc.text('Codigo:', margin + 5, y + 15);
+      doc.text('Gestao:', margin + 5, y + 20);
+      doc.text('Encerrada em:', margin + 5, y + 25);
+
+      doc.setFont('helvetica','normal');
+      doc.text(limparTextoParaPDF(contrato.nome || '—'), margin + 27, y + 10);
+      doc.text(limparTextoParaPDF(contrato.codigo || '—'), margin + 27, y + 15);
+      doc.text(limparTextoParaPDF(gestao.nome || '—'), margin + 27, y + 20);
+      doc.text(new Date(d.encerrada_em).toLocaleString('pt-BR'), margin + 27, y + 25);
+
+      doc.setFont('helvetica','bold');
+      doc.text('Encerrada por:', margin + 105, y + 10);
+      doc.text('Membros:', margin + 105, y + 15);
+      doc.text('Inspecoes:', margin + 105, y + 20);
+      doc.setFont('helvetica','normal');
+      doc.text(limparTextoParaPDF(d.encerrada_por || '—'), margin + 135, y + 10);
+      doc.text(String(membros.length), margin + 135, y + 15);
+      doc.text(String(inspecoes.length), margin + 135, y + 20);
+
+      if (d.motivo) {
+        doc.setFont('helvetica','bold');
+        doc.text('Motivo:', margin + 5, y + 30);
+        doc.setFont('helvetica','normal');
+        doc.text(limparTextoParaPDF(d.motivo), margin + 27, y + 30);
+      }
+
+      y += 36;
+
+      // Membros
+      doc.setTextColor(11,18,32);
+      doc.setFontSize(11);
+      doc.setFont('helvetica','bold');
+      doc.text('MEMBROS DA CIPA ENCERRADA', margin, y + 3);
+      y += 8;
+
+      doc.setDrawColor(46, 139, 87);
+      doc.setLineWidth(0.6);
+      doc.line(margin, y - 2, margin + 60, y - 2);
+      y += 2;
+
+      if (membros.length === 0) {
+        doc.setFontSize(8); doc.setTextColor(148,163,184);
+        doc.text('Nenhum membro registrado.', margin, y + 4);
+        y += 10;
+      } else {
+        const inspPorCipeiro = {};
+        inspecoes.forEach(i => {
+          const n = i.cipeiro_nome || 'Sem nome';
+          if (!inspPorCipeiro[n]) inspPorCipeiro[n] = 0;
+          inspPorCipeiro[n]++;
+        });
+
+        membros.forEach(m => {
+          if (y + 10 > limiteInferior) { doc.addPage(); y = 15; }
+          const nInsp = inspPorCipeiro[m.name] || 0;
+
+          doc.setFillColor(247, 249, 251);
+          doc.rect(margin, y, contentW, 8, 'F');
+          doc.setFont('helvetica','bold');
+          doc.setFontSize(8.5);
+          doc.setTextColor(11,18,32);
+          doc.text(limparTextoParaPDF(m.name || '—'), margin + 3, y + 5);
+
+          doc.setFont('helvetica','normal');
+          doc.setFontSize(7.5);
+          doc.setTextColor(100,116,139);
+          doc.text(limparTextoParaPDF(labelCargo(m.role)) +
+                   (m.sector ? ' • ' + limparTextoParaPDF(m.sector) : ''),
+                   margin + 60, y + 5);
+
+          doc.setFont('helvetica','bold');
+          doc.setTextColor(46, 139, 87);
+          doc.text(`${nInsp} insp.`, pageW - margin - 3, y + 5, { align:'right' });
+          y += 10;
+        });
+      }
+
+      y += 4;
+
+      // Inspeções agrupadas por cipeiro
+      doc.setTextColor(11,18,32);
+      doc.setFontSize(11);
+      doc.setFont('helvetica','bold');
+      if (y + 10 > limiteInferior) { doc.addPage(); y = 15; }
+      doc.text('INSPECOES REALIZADAS POR MEMBRO', margin, y + 3);
+      y += 8;
+
+      doc.setDrawColor(46, 139, 87);
+      doc.setLineWidth(0.6);
+      doc.line(margin, y - 2, margin + 70, y - 2);
+      y += 2;
+
+      const grupos = {};
+      inspecoes.forEach(i => {
+        const n = i.cipeiro_nome || 'Sem nome';
+        if (!grupos[n]) grupos[n] = [];
+        grupos[n].push(i);
+      });
+
+      if (Object.keys(grupos).length === 0) {
+        doc.setFontSize(8); doc.setTextColor(148,163,184);
+        doc.text('Nenhuma inspecao registrada.', margin, y + 4);
+      } else {
+        Object.entries(grupos).forEach(([nome, lista]) => {
+          if (y + 12 > limiteInferior) { doc.addPage(); y = 15; }
+          doc.setFont('helvetica','bold');
+          doc.setFontSize(9);
+          doc.setTextColor(46, 139, 87);
+          doc.text(`> ${limparTextoParaPDF(nome)} (${lista.length})`, margin, y + 4);
+          y += 7;
+
+          lista.forEach(i => {
+            if (y + 12 > limiteInferior) { doc.addPage(); y = 15; }
+            const pct = parseFloat(i.percentual_conformidade || 0);
+            const cor = pct >= 90 ? [4,120,87] : pct >= 70 ? [180,83,9] : [153,27,27];
+
+            doc.setFillColor(247, 249, 251);
+            doc.rect(margin + 4, y, contentW - 4, 10, 'F');
+
+            doc.setTextColor(...cor);
+            doc.setFont('helvetica','bold');
+            doc.setFontSize(9);
+            doc.text(`${pct.toFixed(0)}%`, margin + 7, y + 6.5);
+
+            doc.setTextColor(11,18,32);
+            doc.setFont('helvetica','bold');
+            doc.setFontSize(8.5);
+            doc.text(limparTextoParaPDF(i.checklist_titulo || 'Inspecao'), margin + 20, y + 4.5);
+
+            doc.setFont('helvetica','normal');
+            doc.setFontSize(7);
+            doc.setTextColor(100,116,139);
+            doc.text(
+              `${limparTextoParaPDF(i.local_inspecionado || '-')} | ${new Date(i.created_at).toLocaleDateString('pt-BR')} | ${i.total_conformes||0} OK / ${i.total_nao_conformes||0} NC`,
+              margin + 20, y + 8.5
+            );
+            y += 12;
+          });
+          y += 2;
+        });
+      }
+
+      // Rodapé
+      const totalPag = doc.internal.getNumberOfPages();
+      for (let p = 1; p <= totalPag; p++) {
+        doc.setPage(p);
+        doc.setDrawColor(229,234,240); doc.setLineWidth(0.3);
+        doc.line(margin, pageH - 8, pageW - margin, pageH - 8);
+        doc.setTextColor(148,163,184); doc.setFontSize(6.5);
+        doc.text(`CIPA Ativa  •  Pagina ${p} de ${totalPag}`, pageW/2, pageH - 4.5, { align:'center' });
+      }
+
+      const nomeArq = `relatorio-encerramento-${(contrato.nome || 'contrato').replace(/\s+/g,'-').toLowerCase()}-${Date.now()}.pdf`;
+      doc.save(nomeArq);
+      mostrarToast('📄 PDF gerado!');
+    } catch (err) {
+      console.error(err);
+      mostrarToast('❌ Erro ao gerar PDF: ' + err.message, true);
     }
   }
 
@@ -484,9 +1035,16 @@
     document.getElementById('modal').addEventListener('click', e => {
       if (e.target.id === 'modal') fecharModal();
     });
+    document.getElementById('modalEncerrar').addEventListener('click', e => {
+      if (e.target.id === 'modalEncerrar') fecharModalEncerrar();
+    });
+    document.getElementById('modalRelatorio').addEventListener('click', e => {
+      if (e.target.id === 'modalRelatorio') fecharModalRelatorio();
+    });
     document.getElementById('inputNome').addEventListener('keypress', e => {
       if (e.key === 'Enter') salvar();
     });
+    log('✅ Pronto.');
   })();
 </script>
 </body>
