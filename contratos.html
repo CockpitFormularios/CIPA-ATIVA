@@ -204,7 +204,6 @@
   .form-check label { margin:0; cursor:pointer; font-size:13.5px; font-weight:600; }
   textarea.form-control { resize:vertical; min-height:80px; font-family:inherit; }
 
-  /* RELATÓRIO */
   .rel-header { background:linear-gradient(135deg,var(--green-900),var(--green-700));
     color:#fff; padding:20px 24px; border-radius:14px; margin-bottom:20px;
     display:flex; align-items:center; gap:14px; }
@@ -371,7 +370,7 @@
   </div>
 </div>
 
-<!-- MODAL ATIVAR CIPA (NOVA GESTÃO) -->
+<!-- MODAL ATIVAR CIPA -->
 <div class="modal-overlay" id="modalAtivar">
   <div class="modal">
     <div class="modal-header" style="background:linear-gradient(135deg,#ecfdf5,#fff);">
@@ -394,18 +393,31 @@
       </div>
 
       <div class="form-group">
-        <label>Nome da Gestão <span>*</span></label>
-        <input type="text" class="form-control" id="inputNomeGestao"
+        <label>Título da Gestão <span>*</span></label>
+        <input type="text" class="form-control" id="inputTituloGestao"
                placeholder="Ex: Gestão 2026, CIPA 2026/2027">
       </div>
 
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
         <div class="form-group">
-          <label>Início</label>
+          <label>Ano de Início <span>*</span></label>
+          <input type="number" class="form-control" id="inputAnoInicioGestao"
+                 min="2000" max="2100">
+        </div>
+        <div class="form-group">
+          <label>Ano de Fim <span>*</span></label>
+          <input type="number" class="form-control" id="inputAnoFimGestao"
+                 min="2000" max="2100">
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+        <div class="form-group">
+          <label>Data de Início</label>
           <input type="date" class="form-control" id="inputInicioGestao">
         </div>
         <div class="form-group">
-          <label>Fim previsto</label>
+          <label>Data de Fim (prevista)</label>
           <input type="date" class="form-control" id="inputFimGestao">
         </div>
       </div>
@@ -633,7 +645,6 @@
     });
   }
 
-  // ============ CRUD CONTRATO ============
   function abrirModal(id = null) {
     const c = id ? contratos.find(x => x.id === id) : null;
     document.getElementById('modalTitle').textContent = c ? 'Editar Contrato' : 'Novo Contrato';
@@ -685,18 +696,20 @@
     } catch (err) { mostrarToast('❌ ' + err.message, true); }
   }
 
-  // ============ ATIVAR CIPA (NOVA GESTÃO) ============
   function abrirModalAtivar(contratoId) {
     const c = contratos.find(x => x.id === contratoId);
     if (!c) return;
     contratoAtivar = c;
+    const anoAtual = new Date().getFullYear();
     document.getElementById('ativarContratoNome').textContent = c.nome;
     document.getElementById('ativarContratoId').value = c.id;
-    document.getElementById('inputNomeGestao').value = '';
+    document.getElementById('inputTituloGestao').value = '';
+    document.getElementById('inputAnoInicioGestao').value = anoAtual;
+    document.getElementById('inputAnoFimGestao').value = anoAtual + 1;
     document.getElementById('inputInicioGestao').value = new Date().toISOString().slice(0,10);
     document.getElementById('inputFimGestao').value = '';
     document.getElementById('modalAtivar').classList.add('open');
-    setTimeout(() => document.getElementById('inputNomeGestao').focus(), 100);
+    setTimeout(() => document.getElementById('inputTituloGestao').focus(), 100);
   }
   function fecharModalAtivar() {
     document.getElementById('modalAtivar').classList.remove('open');
@@ -705,22 +718,28 @@
 
   async function confirmarAtivar() {
     if (!contratoAtivar) return;
-    const nome = document.getElementById('inputNomeGestao').value.trim();
+    const titulo = document.getElementById('inputTituloGestao').value.trim();
+    const anoInicio = parseInt(document.getElementById('inputAnoInicioGestao').value);
+    const anoFim = parseInt(document.getElementById('inputAnoFimGestao').value);
     const inicio = document.getElementById('inputInicioGestao').value;
     const fim = document.getElementById('inputFimGestao').value;
 
-    if (!nome) { mostrarToast('⚠️ Digite o nome da gestão!', true); return; }
+    if (!titulo) { mostrarToast('⚠️ Digite o título da gestão!', true); return; }
+    if (!anoInicio || !anoFim) { mostrarToast('⚠️ Preencha os anos!', true); return; }
 
     const btn = document.getElementById('btnConfirmarAtivar');
     btn.disabled = true; btn.textContent = '⏳ Ativando...';
 
     try {
       const dados = {
-        nome: nome,
+        titulo: titulo,
         contrato_id: contratoAtivar.id,
+        ano_inicio: anoInicio,
+        ano_fim: anoFim,
         data_inicio: inicio ? new Date(inicio + 'T12:00:00').toISOString() : new Date().toISOString(),
         data_fim: fim ? new Date(fim + 'T12:00:00').toISOString() : null,
         em_vigor: true,
+        created_by: usuario.id,
         created_at: new Date().toISOString()
       };
 
@@ -737,7 +756,6 @@
     }
   }
 
-  // ============ ENCERRAR CIPA ============
   function abrirModalEncerrar(contratoId) {
     const c = contratos.find(x => x.id === contratoId);
     if (!c) return;
@@ -782,7 +800,6 @@
     }
   }
 
-  // ============ RELATÓRIO ============
   async function abrirRelatorio(relatorioId) {
     const { data, error } = await db.from('relatorios_encerramento')
       .select('*').eq('id', relatorioId).maybeSingle();
@@ -833,7 +850,7 @@
         </div>
         <div class="rel-info">
           <div class="lbl">Gestão</div>
-          <div class="val">${escaparHtml(gestao.nome || '—')}</div>
+          <div class="val">${escaparHtml(gestao.titulo || '—')}</div>
         </div>
         ${data.motivo ? `
           <div class="rel-info" style="grid-column:1/-1;">
@@ -855,10 +872,7 @@
     const membrosList = document.getElementById('relMembrosList');
     membros.forEach(m => {
       const inps = inspPorCipeiro[m.name] || [];
-      const fotoHtml = m.photo_url
-        ? `<img src="${m.photo_url}">`
-        : iniciais(m.name);
-
+      const fotoHtml = m.photo_url ? `<img src="${m.photo_url}">` : iniciais(m.name);
       const div = document.createElement('div');
       div.className = 'rel-membro';
       div.innerHTML = `
@@ -910,7 +924,6 @@
     relatorioAtual = null;
   }
 
-  // ============ PDF DO RELATÓRIO ============
   function limparTextoParaPDF(txt) {
     if (!txt) return '';
     return String(txt).replace(/[\u{1F300}-\u{1FAFF}]/gu,'')
@@ -972,7 +985,7 @@
       doc.setFont('helvetica','normal');
       doc.text(limparTextoParaPDF(contrato.nome || '—'), margin + 27, y + 10);
       doc.text(limparTextoParaPDF(contrato.codigo || '—'), margin + 27, y + 15);
-      doc.text(limparTextoParaPDF(gestao.nome || '—'), margin + 27, y + 20);
+      doc.text(limparTextoParaPDF(gestao.titulo || '—'), margin + 27, y + 20);
       doc.text(new Date(d.encerrada_em).toLocaleString('pt-BR'), margin + 27, y + 25);
 
       doc.setFont('helvetica','bold');
